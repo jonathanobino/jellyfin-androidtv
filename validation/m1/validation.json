@@ -1,0 +1,37 @@
+{
+  "base_tag": "v0.19.10",
+  "branch": "lite/m1-continue",
+  "apk": "app/build/outputs/apk/debug/jellyfin-androidtv-v0.19.10-lite.1-debug.apk",
+  "sha256": "6e2e605efba7aae6f85f3b290694886574769c712cf4f8196ba192257fc3c473",
+  "application_id": "org.jellyfin.androidtv.lite.debug",
+  "min_sdk": 21,
+  "armv7_libraries": [
+    "lib/armeabi-v7a/libandroidx.graphics.path.so",
+    "lib/armeabi-v7a/libffmpegJNI.so"
+  ],
+  "provider_authorities": [
+    "org.jellyfin.androidtv.lite.debug.androidx-startup",
+    "org.jellyfin.androidtv.lite.debug.content",
+    "org.jellyfin.androidtv.lite.debug.integration.provider.ImageProvider",
+    "org.jellyfin.androidtv.lite.debug.acra"
+  ],
+  "unit_tests": {
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "device_install": "Preferences isolation revision installed successfully on Tank",
+  "device_launch": "StartupActivity Status ok",
+  "server_checks": "pending login and runtime verification",
+  "sections": "Original resume and next up preserved; additional selectable Continue watching and next up; TV before movies",
+  "section_preferences_client": "jellyfin-lite",
+  "section_title_it": "In visione",
+  "card_image_dp": {
+    "width": 195,
+    "height": 110,
+    "aspect": "16:9"
+  },
+  "section_preferences_id": "jellyfin-lite-settings-v1",
+  "section_preferences_keys": "lite.homesection0 through lite.homesection9"
+}

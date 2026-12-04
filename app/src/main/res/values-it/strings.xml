@@ -600,4 +600,27 @@
     <string name="lbl_still_watching_very_long">8 episodi o 240 minuti</string>
     <string name="still_watching_label">Stai ancora guardando?</string>
     <string name="pref_subtitles_position">Distanza dal basso</string>
+    <string name="home_section_continue_unified">In visione</string>
+    <string name="pref_interface_mode">Interfaccia</string>
+    <string name="pref_interface_classic">Classica</string>
+    <string name="pref_interface_modern">Moderna (anteprima)</string>
+    <string name="modern_related">Altre storie da scoprire</string>
+    <string name="modern_cast">Cast e troupe</string>
+    <string name="modern_genres">Generi</string>
+    <string name="modern_newest">Più recenti</string>
+    <string name="modern_az">Titolo: A–Z</string>
+    <string name="modern_all">Tutti</string>
+    <string name="modern_resume">Riprendi da %1$s</string>
+    <string name="modern_start_over">Dall’inizio</string>
+    <string name="modern_favorite">Preferito</string>
+    <string name="modern_unfavorite">Togli preferito</string>
+    <string name="modern_watched">Segna visto</string>
+    <string name="modern_unwatched">Segna non visto</string>
+    <string name="modern_error">Impossibile completare la richiesta. Controlla la connessione e riprova.</string>
+    <string name="modern_retry">Riprova</string>
+    <string name="modern_loading">Caricamento…</string>
+    <string name="modern_empty">Nessun contenuto da mostrare.</string>
+    <string name="modern_space">Spazio</string>
+    <string name="modern_delete">Cancella</string>
+    <string name="modern_remaining">Ancora %1$s</string>
 </resources>

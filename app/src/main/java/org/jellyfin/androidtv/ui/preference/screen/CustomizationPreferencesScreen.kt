@@ -2,6 +2,7 @@ package org.jellyfin.androidtv.ui.preference.screen
 
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.preference.UserPreferences
+import org.jellyfin.androidtv.preference.constant.InterfaceMode
 import org.jellyfin.androidtv.preference.constant.AppTheme
 import org.jellyfin.androidtv.preference.constant.ClockBehavior
 import org.jellyfin.androidtv.preference.constant.RatingType
@@ -26,6 +27,11 @@ class CustomizationPreferencesScreen : OptionsFragment() {
 
 		category {
 			setTitle(R.string.pref_theme)
+
+			enum<InterfaceMode> {
+				setTitle(R.string.pref_interface_mode)
+				bind(userPreferences, UserPreferences.interfaceMode)
+			}
 
 			enum<AppTheme> {
 				setTitle(R.string.pref_app_theme)

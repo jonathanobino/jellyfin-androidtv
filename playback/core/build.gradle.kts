@@ -5,6 +5,7 @@ plugins {
 
 android {
 	namespace = "org.jellyfin.playback.core"
+	buildToolsVersion = "36.0.0"
 	compileSdk = libs.versions.android.compileSdk.get().toInt()
 
 	defaultConfig {

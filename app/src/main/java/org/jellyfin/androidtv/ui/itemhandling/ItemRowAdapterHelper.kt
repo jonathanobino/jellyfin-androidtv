@@ -13,6 +13,7 @@ import org.jellyfin.androidtv.data.querying.GetAdditionalPartsRequest
 import org.jellyfin.androidtv.data.querying.GetSpecialsRequest
 import org.jellyfin.androidtv.data.querying.GetTrailersRequest
 import org.jellyfin.androidtv.data.repository.UserViewsRepository
+import org.jellyfin.androidtv.data.repository.ContinueWatchingRepository
 import org.jellyfin.androidtv.ui.GridButton
 import org.jellyfin.androidtv.ui.browsing.BrowseGridFragment.SortOption
 import org.jellyfin.sdk.api.client.ApiClient
@@ -69,6 +70,21 @@ fun <T : Any> ItemRowAdapter.setItems(
 
 	replaceAll(allItems)
 	itemsLoaded = allItems.size
+}
+
+fun ItemRowAdapter.retrieveContinueItems(api: ApiClient) {
+	ProcessLifecycleOwner.get().lifecycleScope.launch {
+		runCatching {
+			val items = withContext(Dispatchers.IO) { ContinueWatchingRepository(api).load() }
+			// Replace the entire snapshot so completed/deleted items cannot survive a refresh.
+			replaceAll(items.map { ContinueWatchingRowItem(it) })
+			itemsLoaded = items.size
+			// Keep the row attached even when empty, allowing a later refresh to repopulate it.
+		}.fold(
+			onSuccess = { notifyRetrieveFinished() },
+			onFailure = { error -> notifyRetrieveFinished(error as? Exception) }
+		)
+	}
 }
 
 fun ItemRowAdapter.retrieveResumeItems(api: ApiClient, query: GetResumeItemsRequest) {
@@ -716,7 +732,7 @@ fun ItemRowAdapter.refreshItem(
 
 				set(
 					index = index,
-					element = BaseItemDtoBaseRowItem(
+					element = if (currentBaseRowItem is ContinueWatchingRowItem) ContinueWatchingRowItem(refreshedBaseItem) else BaseItemDtoBaseRowItem(
 						item = refreshedBaseItem,
 						preferParentThumb = currentBaseRowItem.preferParentThumb,
 						staticHeight = currentBaseRowItem.staticHeight,

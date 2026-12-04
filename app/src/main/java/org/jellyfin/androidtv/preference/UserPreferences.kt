@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.KeyEvent
 import androidx.preference.PreferenceManager
 import org.jellyfin.androidtv.preference.UserPreferences.Companion.screensaverInAppEnabled
+import org.jellyfin.androidtv.preference.constant.InterfaceMode
 import org.jellyfin.androidtv.preference.constant.AppTheme
 import org.jellyfin.androidtv.preference.constant.AudioBehavior
 import org.jellyfin.androidtv.preference.constant.ClockBehavior
@@ -36,6 +37,7 @@ class UserPreferences(context: Context) : SharedPreferenceStore(
 ) {
 	companion object {
 		/* Display */
+		val interfaceMode = enumPreference("lite_interface_mode", InterfaceMode.CLASSIC)
 		/**
 		 * Select the app theme
 		 */

@@ -22,7 +22,7 @@ class HomeFragmentHelper(
 		return HomeFragmentLatestRow(userRepository, userViews)
 	}
 
-	fun loadResume(title: String, includeMediaTypes: Collection<MediaType>): HomeFragmentRow {
+	fun loadResume(title: String, includeMediaTypes: Collection<MediaType>, unified: Boolean = false): HomeFragmentRow {
 		val query = GetResumeItemsRequest(
 			limit = ITEM_LIMIT_RESUME,
 			fields = ItemRepository.browseFields,
@@ -32,11 +32,15 @@ class HomeFragmentHelper(
 			excludeItemTypes = setOf(BaseItemKind.AUDIO_BOOK),
 		)
 
-		return HomeFragmentBrowseRowDefRow(BrowseRowDef(title, query, 0, false, true, arrayOf(ChangeTriggerType.TvPlayback, ChangeTriggerType.MoviePlayback)))
+		return HomeFragmentBrowseRowDefRow(BrowseRowDef(title, query, 0, false, true, arrayOf(ChangeTriggerType.TvPlayback, ChangeTriggerType.MoviePlayback)), unified)
 	}
 
 	fun loadResumeVideo(): HomeFragmentRow {
 		return loadResume(context.getString(R.string.lbl_continue_watching), listOf(MediaType.VIDEO))
+	}
+
+	fun loadContinueUnified(): HomeFragmentRow {
+		return loadResume(context.getString(R.string.home_section_continue_unified), listOf(MediaType.VIDEO), unified = true)
 	}
 
 	fun loadResumeAudio(): HomeFragmentRow {

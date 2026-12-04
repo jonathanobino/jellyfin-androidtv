@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name_release" translatable="false" tools:ignore="UnusedResources">Jellyfin</string>
-    <string name="app_name_debug" translatable="false" tools:ignore="UnusedResources">Jellyfin Debug</string>
+    <string name="app_name_release" translatable="false" tools:ignore="UnusedResources">Jellyfin Lite</string>
+    <string name="app_name_debug" translatable="false" tools:ignore="UnusedResources">Jellyfin Lite Debug</string>
     <string name="video_error_unknown_error">Failed to load video</string>
     <string name="loading">Loading…</string>
     <string name="btn_cancel">Cancel</string>
@@ -590,4 +590,27 @@
         <item quantity="one">%1$s album</item>
         <item quantity="other">%1$s albums</item>
     </plurals>
+    <string name="home_section_continue_unified">Now watching</string>
+    <string name="pref_interface_mode">Interface</string>
+    <string name="pref_interface_classic">Classic</string>
+    <string name="pref_interface_modern">Modern (preview)</string>
+    <string name="modern_related">More stories to discover</string>
+    <string name="modern_cast">Cast and crew</string>
+    <string name="modern_genres">Genres</string>
+    <string name="modern_newest">Newest first</string>
+    <string name="modern_az">Title: A–Z</string>
+    <string name="modern_all">All</string>
+    <string name="modern_resume">Resume from %1$s</string>
+    <string name="modern_start_over">From the beginning</string>
+    <string name="modern_favorite">Favorite</string>
+    <string name="modern_unfavorite">Remove favorite</string>
+    <string name="modern_watched">Mark watched</string>
+    <string name="modern_unwatched">Mark unwatched</string>
+    <string name="modern_error">Unable to complete the request. Check the connection and try again.</string>
+    <string name="modern_retry">Try again</string>
+    <string name="modern_loading">Loading…</string>
+    <string name="modern_empty">No content to display.</string>
+    <string name="modern_space">Space</string>
+    <string name="modern_delete">Delete</string>
+    <string name="modern_remaining">%1$s remaining</string>
 </resources>

@@ -372,7 +372,7 @@ public class CardPresenter extends Presenter {
         }
 
         JellyfinImage image = null;
-        if (rowItem.getBaseItem() != null) {
+        if (rowItem.getBaseItem() != null && !(rowItem instanceof org.jellyfin.androidtv.ui.itemhandling.ContinueWatchingRowItem)) {
             if (aspect == ImageHelper.ASPECT_RATIO_BANNER) {
                 image = JellyfinImageKt.getItemImages(rowItem.getBaseItem()).get(org.jellyfin.sdk.model.api.ImageType.BANNER);
             } else if (aspect == ImageHelper.ASPECT_RATIO_2_3 && rowItem.getBaseItem().getType() == BaseItemKind.EPISODE && rowItem instanceof BaseItemDtoBaseRowItem && ((BaseItemDtoBaseRowItem) rowItem).getPreferSeriesPoster()) {

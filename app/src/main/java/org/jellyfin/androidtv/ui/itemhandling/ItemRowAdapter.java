@@ -72,6 +72,9 @@ public class ItemRowAdapter extends MutableObjectAdapter<Object> {
     private GetAlbumArtistsRequest mAlbumArtistsQuery;
     private GetLatestMediaRequest mLatestQuery;
     private GetResumeItemsRequest resumeQuery;
+    private boolean unifiedContinue;
+
+    public void setUnifiedContinue(boolean enabled) { unifiedContinue = enabled; }
     private QueryType queryType;
 
     private ItemSortBy mSortBy;
@@ -648,7 +651,8 @@ public class ItemRowAdapter extends MutableObjectAdapter<Object> {
                 ItemRowAdapterHelperKt.retrieveLiveTvSeriesTimers(this, api.getValue(), context, canManageRecordings);
                 break;
             case Resume:
-                ItemRowAdapterHelperKt.retrieveResumeItems(this, api.getValue(), resumeQuery);
+                if (unifiedContinue) ItemRowAdapterHelperKt.retrieveContinueItems(this, api.getValue());
+                else ItemRowAdapterHelperKt.retrieveResumeItems(this, api.getValue(), resumeQuery);
                 break;
         }
     }

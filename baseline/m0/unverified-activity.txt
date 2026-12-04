@@ -1,0 +1,129 @@
+ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+Display #0 (activities from top to bottom):
+  Stack #1:
+    Task id #926
+    * TaskRecord{1a547d83 #926 A=10018:org.jellyfin.androidtv U=0 sz=1}
+      userId=0 effectiveUid=u0a18 mCallingUid=u0a18 mCallingPackage=org.jellyfin.androidtv
+      affinity=10018:org.jellyfin.androidtv
+      intent={flg=0x10000000 cmp=org.jellyfin.androidtv/.ui.startup.StartupActivity}
+      realActivity=org.jellyfin.androidtv/.ui.startup.StartupActivity
+      autoRemoveRecents=false isPersistable=true numFullscreen=1 taskType=0 mTaskToReturnTo=1
+      rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false
+      Activities=[ActivityRecord{343bf0ba u0 org.jellyfin.androidtv/.ui.browsing.MainActivity t926}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      lastThumbnail=null lastThumbnailFile=/data/system/recent_images/926_task_thumbnail.png
+      hasBeenVisible=true firstActiveTime=1796410443267 lastActiveTime=1796410443267 (inactive for 170s)
+      * Hist #0: ActivityRecord{343bf0ba u0 org.jellyfin.androidtv/.ui.browsing.MainActivity t926}
+          packageName=org.jellyfin.androidtv processName=org.jellyfin.androidtv
+          launchedFromUid=10018 launchedFromPackage=org.jellyfin.androidtv userId=0
+          app=ProcessRecord{a898b00 10550:org.jellyfin.androidtv/u0a18}
+          Intent { flg=0x10004000 cmp=org.jellyfin.androidtv/.ui.browsing.MainActivity }
+          frontOfTask=true task=TaskRecord{1a547d83 #926 A=10018:org.jellyfin.androidtv U=0 sz=1}
+          taskAffinity=10018:org.jellyfin.androidtv
+          realActivity=org.jellyfin.androidtv/.ui.browsing.MainActivity
+          baseDir=/data/app/org.jellyfin.androidtv-1/base.apk
+          dataDir=/data/data/org.jellyfin.androidtv
+          stateNotNeeded=false componentSpecified=true mActivityType=0
+          compat={320dpi always-compat} labelRes=0x7f12002a icon=0x7f0f0001 theme=0x7f130199
+          config={1.0 ?mcc?mnc it_IT ?layoutDir sw540dp w960dp h515dp 320dpi lrg long land television -touch -keyb/v/h dpad/v s.4}
+          taskDescription: iconFilename=null label="null" color=ff303030
+          launchFailed=false launchCount=0 lastLaunchTime=-24m11s694ms
+          haveState=false icicle=null
+          state=RESUMED stopped=false delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=true sleeping=false idle=true
+          fullscreen=true noDisplay=false immersive=false launchMode=2
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=APPLICATION_ACTIVITY_TYPE
+          waitingVisible=false nowVisible=true lastVisibleTime=-2m49s589ms
+    Task id #917
+    * TaskRecord{3234e459 #917 A=32078:com.amazon.firebat U=0 sz=1}
+      userId=0 effectiveUid=u0a22078 mCallingUid=u0a22078 mCallingPackage=com.amazon.firebat
+      affinity=32078:com.amazon.firebat
+      intent={act=android.intent.action.MAIN flg=0x10008000 cmp=com.amazon.firebat/.livingroom.landing.LandingActivity}
+      realActivity=com.amazon.firebat/.livingroom.landing.LandingActivity
+      autoRemoveRecents=false isPersistable=true numFullscreen=1 taskType=0 mTaskToReturnTo=1
+      rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false
+      Activities=[ActivityRecord{fe6aad4 u0 com.amazon.firebat/.livingroom.landing.LandingActivity t917}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      lastThumbnail=null lastThumbnailFile=/data/system/recent_images/917_task_thumbnail.png
+      hasBeenVisible=true firstActiveTime=1796406343605 lastActiveTime=1796406343605 (inactive for 4269s)
+      * Hist #0: ActivityRecord{fe6aad4 u0 com.amazon.firebat/.livingroom.landing.LandingActivity t917}
+          packageName=com.amazon.firebat processName=com.amazon.firebat
+          launchedFromUid=32078 launchedFromPackage=com.amazon.firebat userId=0
+          app=null
+          Intent { act=android.intent.action.MAIN flg=0x10408000 cmp=com.amazon.firebat/.livingroom.landing.LandingActivity (has extras) }
+          frontOfTask=true task=TaskRecord{3234e459 #917 A=32078:com.amazon.firebat U=0 sz=1}
+          taskAffinity=32078:com.amazon.firebat
+          realActivity=com.amazon.firebat/.livingroom.landing.LandingActivity
+          baseDir=/data/app/com.amazon.firebat-2/base.apk
+          dataDir=/data/data/com.amazon.firebat
+          stateNotNeeded=false componentSpecified=true mActivityType=0
+          compat={320dpi always-compat} labelRes=0x7f130047 icon=0x7f0801cf theme=0x7f1401bb
+          config={1.0 ?mcc?mnc it_IT ?layoutDir sw540dp w960dp h515dp 320dpi lrg long land television -touch -keyb/v/h dpad/v s.4}
+          taskDescription: iconFilename=null label="null" color=ff212121
+          launchFailed=false launchCount=0 lastLaunchTime=-1h11m16s653ms
+          haveState=true icicle=Bundle[EMPTY_PARCEL]
+          state=DESTROYED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=true idle=true
+          fullscreen=true noDisplay=false immersive=false launchMode=0
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=APPLICATION_ACTIVITY_TYPE
+          waitingVisible=false nowVisible=false lastVisibleTime=-1h11m14s281ms
+
+    Running activities (most recent first):
+      TaskRecord{1a547d83 #926 A=10018:org.jellyfin.androidtv U=0 sz=1}
+        Run #0: ActivityRecord{343bf0ba u0 org.jellyfin.androidtv/.ui.browsing.MainActivity t926}
+
+    mResumedActivity: ActivityRecord{343bf0ba u0 org.jellyfin.androidtv/.ui.browsing.MainActivity t926}
+    mLastPausedActivity: ActivityRecord{1dd02478 u0 org.jellyfin.androidtv/.ui.startup.StartupActivity t926 f}
+
+    mLastNoHistoryActivity: ActivityRecord{1dd02478 u0 org.jellyfin.androidtv/.ui.startup.StartupActivity t926 f}
+
+  Stack #0:
+    Task id #923
+    * TaskRecord{193c01c #923 A=10020:dev.plume U=0 sz=1}
+      userId=0 effectiveUid=u0a20 mCallingUid=1000 mCallingPackage=android
+      affinity=10020:dev.plume
+      intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=dev.plume/.MainActivity}
+      realActivity=dev.plume/.MainActivity
+      autoRemoveRecents=false isPersistable=true numFullscreen=1 taskType=1 mTaskToReturnTo=0
+      rootWasReset=true mNeverRelinquishIdentity=true mReuseTask=false
+      Activities=[ActivityRecord{92bb3b8 u0 dev.plume/.MainActivity t923}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      lastThumbnail=null lastThumbnailFile=/data/system/recent_images/923_task_thumbnail.png
+      hasBeenVisible=true firstActiveTime=1796410442642 lastActiveTime=1796410442642 (inactive for 170s)
+      * Hist #0: ActivityRecord{92bb3b8 u0 dev.plume/.MainActivity t923}
+          packageName=dev.plume processName=dev.plume
+          launchedFromUid=1000 launchedFromPackage=android userId=0
+          app=ProcessRecord{22198425 10213:dev.plume/u0a20}
+          Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=dev.plume/.MainActivity }
+          frontOfTask=true task=TaskRecord{193c01c #923 A=10020:dev.plume U=0 sz=1}
+          taskAffinity=10020:dev.plume
+          realActivity=dev.plume/.MainActivity
+          baseDir=/data/app/dev.plume-2/base.apk
+          dataDir=/data/data/dev.plume
+          stateNotNeeded=true componentSpecified=false mActivityType=1
+          compat={320dpi always-compat} labelRes=0x0 icon=0x7f020000 theme=0x1030129
+          config={1.0 ?mcc?mnc it_IT ?layoutDir sw540dp w960dp h515dp 320dpi lrg long land television -touch -keyb/v/h dpad/v s.4}
+          taskDescription: iconFilename=null label="null" color=ff212121
+          launchFailed=false launchCount=0 lastLaunchTime=-25m10s169ms
+          haveState=true icicle=Bundle[mParcelledData.dataSize=2716]
+          state=STOPPED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=false idle=true
+          fullscreen=true noDisplay=false immersive=false launchMode=2
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=HOME_ACTIVITY_TYPE
+          waitingVisible=false nowVisible=false lastVisibleTime=-8m38s518ms
+
+    Running activities (most recent first):
+      TaskRecord{193c01c #923 A=10020:dev.plume U=0 sz=1}
+        Run #0: ActivityRecord{92bb3b8 u0 dev.plume/.MainActivity t923}
+
+    mLastPausedActivity: ActivityRecord{92bb3b8 u0 dev.plume/.MainActivity t923}
+
+  mFocusedActivity: ActivityRecord{343bf0ba u0 org.jellyfin.androidtv/.ui.browsing.MainActivity t926}
+  mFocusedStack=ActivityStack{33ee881e stackId=1, 2 tasks} mLastFocusedStack=ActivityStack{33ee881e stackId=1, 2 tasks}
+  mSleepTimeout=false
+  mCurTaskId=926
+  mUserStackInFront={}
+  mActivityContainers={0=ActivtyContainer{0}A, 1=ActivtyContainer{1}A}

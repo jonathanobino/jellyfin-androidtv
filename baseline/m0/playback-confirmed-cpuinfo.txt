@@ -1,0 +1,29 @@
+Load: 12.33 / 11.96 / 11.65
+CPU usage from 10469ms to 2049ms ago:
+  30% 10550/org.jellyfin.androidtv: 25% user + 5.4% kernel / faults: 1123 minor
+  16% 175/mediaserver: 12% user + 3.4% kernel / faults: 141 minor
+  10% 147/surfaceflinger: 4.1% user + 6.4% kernel
+  2.3% 3349/com.amazon.avod: 1.4% user + 0.9% kernel / faults: 254 minor
+  1% 39/ksmd: 0% user + 1% kernel
+  1% 1002/system_server: 0.3% user + 0.7% kernel / faults: 115 minor
+  0.7% 1397/usb-tx-thread: 0% user + 0.7% kernel
+  0.4% 1407/com.amazon.vizzini: 0.1% user + 0.3% kernel / faults: 3 minor
+  0.4% 11109/kworker/u9:2: 0% user + 0.4% kernel
+  0.3% 11711/kworker/0:2: 0% user + 0.3% kernel
+  0.1% 16/ksoftirqd/2: 0% user + 0.1% kernel
+  0.2% 65/hdmi_timer_kthr: 0% user + 0.2% kernel
+  0.2% 91/ovl_engine_kthr: 0% user + 0.2% kernel
+  0.2% 203/perfmonitord: 0.2% user + 0% kernel / faults: 16 minor
+  0.2% 1795/com.android.bluetooth: 0.2% user + 0% kernel / faults: 4 minor
+  0.2% 5542/com.amazon.tv.launcher: 0.1% user + 0.1% kernel / faults: 6 minor
+  0.2% 8251/com.amazon.venezia: 0.1% user + 0.1% kernel / faults: 2 minor
+  0% 11514/com.amazon.whisperlink.core.android: 0% user + 0% kernel / faults: 127 minor
+  0% 8/rcu_preempt: 0% user + 0% kernel
+  0.1% 66/cec_timer_kthre: 0% user + 0.1% kernel
+  0% 84/disp_config_upd: 0% user + 0% kernel
+  0% 142/logd: 0% user + 0% kernel
+  0% 163/netd: 0% user + 0% kernel / faults: 47 minor
+  0% 442/hdmi_rdma_updat: 0% user + 0% kernel
+  0% 1312/wpa_supplicant: 0% user + 0% kernel / faults: 29 minor
+  0% 11379/kworker/u8:1: 0% user + 0% kernel
+18% TOTAL: 12% user + 5.3% kernel + 0% iowait + 0.8% softirq

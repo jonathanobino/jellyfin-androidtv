@@ -30,11 +30,27 @@ import org.jellyfin.androidtv.auth.repository.ServerRepository
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.data.repository.NotificationsRepository
 import org.jellyfin.androidtv.ui.base.JellyfinTheme
+import org.jellyfin.androidtv.preference.UserPreferences
+import org.jellyfin.androidtv.preference.constant.InterfaceMode
+import org.jellyfin.androidtv.ui.modern.ModernFragment
 import org.jellyfin.androidtv.ui.shared.toolbar.MainToolbar
 import org.jellyfin.androidtv.ui.shared.toolbar.MainToolbarActiveButton
 import org.koin.android.ext.android.inject
 
 class HomeFragment : Fragment() {
+	private val preferences by inject<UserPreferences>()
+	private var modernInterface by mutableStateOf(false)
+
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState)
+		modernInterface = preferences[UserPreferences.interfaceMode] == InterfaceMode.MODERN
+	}
+
+	override fun onResume() {
+		super.onResume()
+		modernInterface = preferences[UserPreferences.interfaceMode] == InterfaceMode.MODERN
+	}
+
 	private val sessionRepository by inject<SessionRepository>()
 	private val serverRepository by inject<ServerRepository>()
 	private val notificationRepository by inject<NotificationsRepository>()
@@ -44,6 +60,11 @@ class HomeFragment : Fragment() {
 		container: ViewGroup?,
 		savedInstanceState: Bundle?
 	) = content {
+		if (modernInterface) {
+			AndroidFragment<ModernFragment>(modifier = Modifier.fillMaxSize())
+			return@content
+		}
+
 		val rowsFocusRequester = remember { FocusRequester() }
 		LaunchedEffect(rowsFocusRequester) { rowsFocusRequester.requestFocus() }
 

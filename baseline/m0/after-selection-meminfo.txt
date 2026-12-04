@@ -1,0 +1,41 @@
+Applications Memory Usage (kB):
+Uptime: 4788797 Realtime: 4788797
+
+** MEMINFO in pid 10550 [org.jellyfin.androidtv] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    14646    14476        0      226    11356     9683     1672
+  Dalvik Heap    22087    21952        0       18    26201    24076     2125
+ Dalvik Other     9132     9132        0       48                           
+        Stack      800      800        0       12                           
+       Ashmem        2        0        0        0                           
+    Other dev        5        0        4        0                           
+     .so mmap     2544      164     1644       28                           
+    .apk mmap      899        0      512        0                           
+    .ttf mmap      239        0      232        0                           
+    .dex mmap    28798        0    28668        0                           
+    .oat mmap     4183        0     2224        0                           
+    .art mmap     3946     1360     1848        0                           
+   Other mmap      100        8       56        0                           
+    GL mtrack    34560    34560        0        0                           
+      Unknown     1043     1020        0        4                           
+        TOTAL   123320    83472    35188      336    37557    33759     3797
+ 
+ Objects
+               Views:      407         ViewRootImpl:        1
+         AppContexts:        4           Activities:        1
+              Assets:        3        AssetManagers:        3
+       Local Binders:       27        Proxy Binders:       40
+       Parcel memory:       11         Parcel count:       44
+    Death Recipients:        1      OpenSSL Sockets:        0
+ 
+ SQL
+         MEMORY_USED:      431
+  PAGECACHE_OVERFLOW:      117          MALLOC_SIZE:       62
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b)          cache  Dbname
+         4      104            482     191/200/25  /data/data/org.jellyfin.androidtv/databases/androidx.work.workdb
+         1        3                         0/0/0    (attached) temp
+         4      104            125        39/27/8  /data/data/org.jellyfin.androidtv/databases/androidx.work.workdb (1)

@@ -1,0 +1,34 @@
+Load: 11.82 / 11.64 / 11.5
+CPU usage from 25083ms to 10662ms ago:
+  19% 10550/org.jellyfin.androidtv: 16% user + 2.9% kernel / faults: 9719 minor 285 major
+  0.6% 38/kswapd0: 0% user + 0.6% kernel
+  1.8% 3349/com.amazon.avod: 0.6% user + 1.1% kernel / faults: 500 minor
+  1% 1002/system_server: 0.4% user + 0.6% kernel / faults: 1265 minor 4 major
+  0.7% 39/ksmd: 0% user + 0.7% kernel
+  0.6% 74/mmcqd/0: 0% user + 0.6% kernel
+  0.6% 147/surfaceflinger: 0.2% user + 0.4% kernel / faults: 54 minor
+  0.2% 65/hdmi_timer_kthr: 0% user + 0.2% kernel
+  0.2% 142/logd: 0% user + 0.2% kernel / faults: 237 minor
+  0.2% 1407/com.amazon.vizzini: 0.2% user + 0% kernel / faults: 163 minor
+  0.2% 9776/com.amazon.ftv.screensaver: 0.1% user + 0.1% kernel / faults: 167 minor
+  0.2% 175/mediaserver: 0% user + 0.1% kernel / faults: 288 minor
+  0.2% 1795/com.android.bluetooth: 0% user + 0.2% kernel / faults: 104 minor
+  0.2% 5542/com.amazon.tv.launcher: 0% user + 0.1% kernel / faults: 81 minor
+  0.2% 10929/kworker/0:1: 0% user + 0.2% kernel
+  0.1% 8/rcu_preempt: 0% user + 0.1% kernel
+  0.1% 66/cec_timer_kthre: 0% user + 0.1% kernel
+  0.1% 203/perfmonitord: 0% user + 0.1% kernel / faults: 78 minor
+  0.1% 316/adbd: 0% user + 0.1% kernel / faults: 58 minor
+  0.1% 8251/com.amazon.venezia: 0.1% user + 0% kernel / faults: 137 minor
+  0% 101/kworker/0:1H: 0% user + 0% kernel
+  0% 145/servicemanager: 0% user + 0% kernel / faults: 27 minor
+  0% 211/sdcard: 0% user + 0% kernel / faults: 45 minor 4 major
+  0% 442/hdmi_rdma_updat: 0% user + 0% kernel
+  0% 1312/wpa_supplicant: 0% user + 0% kernel / faults: 43 minor
+  0% 1397/usb-tx-thread: 0% user + 0% kernel
+  0% 9411/kworker/u8:5: 0% user + 0% kernel
+  0% 9908/com.amazon.whisperlink.core.android: 0% user + 0% kernel / faults: 331 minor 3 major
+  0% 10213/dev.plume: 0% user + 0% kernel / faults: 314 minor
+  0% 11109/kworker/u9:2: 0% user + 0% kernel
+ +0% 11442/kworker/u8:3: 0% user + 0% kernel
+11% TOTAL: 6.9% user + 4% kernel + 0.4% iowait + 0% softirq
