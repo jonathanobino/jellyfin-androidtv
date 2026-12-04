@@ -22,22 +22,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import org.jellyfin.androidtv.data.repository.UserViewsRepository
 import org.jellyfin.androidtv.auth.repository.UserRepository
-import org.jellyfin.androidtv.preference.UserPreferences
 import org.jellyfin.androidtv.preference.UserSettingPreferences
-import org.jellyfin.androidtv.preference.constant.InterfaceMode
 import org.jellyfin.androidtv.ui.base.JellyfinTheme
-import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.sdk.api.client.ApiClient
 import org.koin.android.ext.android.inject
 import java.util.UUID
 
 class ModernFragment : Fragment() {
 	private val api by inject<ApiClient>()
-	private val preferences by inject<UserPreferences>()
 	private val sections by inject<UserSettingPreferences>()
 	private val views by inject<UserViewsRepository>()
 	private val users by inject<UserRepository>()
-	private val navigation by inject<NavigationRepository>()
 	private val model by viewModels<ModernViewModel> {
 		object : ViewModelProvider.Factory {
 			@Suppress("UNCHECKED_CAST")
@@ -65,7 +60,6 @@ class ModernFragment : Fragment() {
 
 	override fun onResume() {
 		super.onResume()
-		if (preferences[UserPreferences.interfaceMode] != InterfaceMode.MODERN) navigation.reset(clearHistory = true)
-		else if (model.state.value.loaded) model.refresh()
+		if (model.state.value.loaded) model.refresh()
 	}
 }

@@ -22,6 +22,8 @@ import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.databinding.ActivityMainBinding
 import org.jellyfin.androidtv.integration.LeanbackChannelWorker
+import org.jellyfin.androidtv.preference.UserPreferences
+import org.jellyfin.androidtv.preference.constant.InterfaceMode
 import org.jellyfin.androidtv.ui.InteractionTrackerViewModel
 import org.jellyfin.androidtv.ui.background.AppBackground
 import org.jellyfin.androidtv.ui.navigation.NavigationAction
@@ -38,10 +40,12 @@ class MainActivity : FragmentActivity() {
 	private val navigationRepository by inject<NavigationRepository>()
 	private val sessionRepository by inject<SessionRepository>()
 	private val userRepository by inject<UserRepository>()
+	private val preferences by inject<UserPreferences>()
 	private val interactionTrackerViewModel by viewModel<InteractionTrackerViewModel>()
 	private val workManager by inject<WorkManager>()
 
 	private lateinit var binding: ActivityMainBinding
+	private var interfaceMode: InterfaceMode? = null
 
 	private val backPressedCallback = object : OnBackPressedCallback(false) {
 		override fun handleOnBackPressed() {
@@ -55,6 +59,8 @@ class MainActivity : FragmentActivity() {
 		super.onCreate(savedInstanceState)
 
 		if (!validateAuthentication()) return
+
+		interfaceMode = preferences[UserPreferences.interfaceMode]
 
 		interactionTrackerViewModel.keepScreenOn.flowWithLifecycle(lifecycle, Lifecycle.State.RESUMED)
 			.onEach { keepScreenOn ->
@@ -85,6 +91,14 @@ class MainActivity : FragmentActivity() {
 		if (!validateAuthentication()) return
 
 		applyTheme()
+
+		val currentInterfaceMode = preferences[UserPreferences.interfaceMode]
+		if (interfaceMode != currentInterfaceMode) {
+			interfaceMode = currentInterfaceMode
+			// Recreate the root fragment so the new layout is composed from scratch instead
+			// of swapping nested AndroidFragments in a fragment that is being destroyed.
+			navigationRepository.reset(clearHistory = true)
+		}
 
 		interactionTrackerViewModel.activityPaused = false
 	}

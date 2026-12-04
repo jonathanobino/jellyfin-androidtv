@@ -39,17 +39,10 @@ import org.koin.android.ext.android.inject
 
 class HomeFragment : Fragment() {
 	private val preferences by inject<UserPreferences>()
-	private var modernInterface by mutableStateOf(false)
 
-	override fun onCreate(savedInstanceState: Bundle?) {
-		super.onCreate(savedInstanceState)
-		modernInterface = preferences[UserPreferences.interfaceMode] == InterfaceMode.MODERN
-	}
-
-	override fun onResume() {
-		super.onResume()
-		modernInterface = preferences[UserPreferences.interfaceMode] == InterfaceMode.MODERN
-	}
+	// Read once: changing modes recreates the whole fragment from MainActivity, so the
+	// nested AndroidFragment is never swapped while this fragment is being destroyed.
+	private val modernInterface by lazy { preferences[UserPreferences.interfaceMode] == InterfaceMode.MODERN }
 
 	private val sessionRepository by inject<SessionRepository>()
 	private val serverRepository by inject<ServerRepository>()
