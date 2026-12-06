@@ -31,6 +31,8 @@ internal data class ModernData(
 	val playItem: BaseItemDto? = null,
 	val genres: List<String> = emptyList(),
 	val total: Int = 0,
+	val selectedSeason: UUID? = null,
+	val title: String? = null,
 )
 
 internal class ModernRepository(
@@ -83,7 +85,8 @@ internal class ModernRepository(
 		val genres = if (kind != "search" && start == 0) api.genresApi.getGenres(
 			parentId = id, includeItemTypes = types, sortBy = listOf(ItemSortBy.SORT_NAME),
 		).content.items.mapNotNull { it.name } else emptyList()
-		return ModernData(items = response.items, total = response.totalRecordCount ?: response.items.size, genres = genres)
+		val title = if (kind == "library" && id != null && start == 0) api.userLibraryApi.getItem(id).content.name else null
+		return ModernData(items = response.items, total = response.totalRecordCount ?: response.items.size, genres = genres, title = title)
 	}
 
 	suspend fun detail(id: UUID, season: UUID?): ModernData {
@@ -91,13 +94,14 @@ internal class ModernRepository(
 		if (item.type == BaseItemKind.SERIES || item.type == BaseItemKind.SEASON) {
 			val seriesId = if (item.type == BaseItemKind.SERIES) item.id else item.seriesId ?: item.id
 			val seasons = api.tvShowsApi.getSeasons(seriesId = seriesId).content.items
-			val selectedSeason = season ?: if (item.type == BaseItemKind.SEASON) item.id else seasons.firstOrNull()?.id
+			val next = api.tvShowsApi.getNextUp(seriesId = seriesId, limit = 1, enableResumable = true).content.items.firstOrNull()
+			val selectedSeason = season?.takeIf { id -> seasons.any { it.id == id } }
+				?: if (item.type == BaseItemKind.SEASON) item.id else seasons.firstOrNull { it.indexNumber == next?.parentIndexNumber }?.id ?: seasons.firstOrNull()?.id
 			val episodes = api.tvShowsApi.getEpisodes(
 				seriesId = seriesId, seasonId = selectedSeason, isMissing = false,
 				fields = ItemRepository.browseFields, imageTypeLimit = 1,
 			).content.items
-			val next = api.tvShowsApi.getNextUp(seriesId = seriesId, limit = 1, enableResumable = true).content.items.firstOrNull()
-			return ModernData(detail = item, items = episodes, seasons = seasons, playItem = next ?: episodes.firstOrNull())
+			return ModernData(detail = item, items = episodes, seasons = seasons, playItem = next ?: episodes.firstOrNull(), selectedSeason = selectedSeason)
 		}
 		val similar = try {
 			api.libraryApi.getSimilarItems(itemId = item.id, limit = 12, fields = ItemRepository.browseFields).content.items

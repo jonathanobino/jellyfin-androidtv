@@ -1,0 +1,17 @@
+{
+  "apk": "jellyfin-androidtv-v0.19.10-lite.1-debug.apk",
+  "sha256": "c494546b97385b691ce1fd7d0ffe89222702717e9fcf060905c2345f30b3f5bf",
+  "unit_tests": {
+    "tests": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "minSdk": 21,
+  "armv7": true,
+  "changes_since_interaction_checks": [
+    "Remove 18dp top inset from hero artwork to eliminate top seam",
+    "Disable automatic software keyboard on focus in modern search"
+  ],
+  "install_status": "Installed on Tank: pm install -r returned Success. Final visual checks pending; last capture showed a black screen."
+}

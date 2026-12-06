@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-05",
+  "device": "Fire TV Stick 2nd Gen Tank",
+  "android_api": 22,
+  "package": "org.jellyfin.androidtv.lite.debug",
+  "apk_sha256": "c448954c8d2b22c38701b648ae6bd9ea9906daa774b5cfa0733209babc57b77b",
+  "build": "assembleDebug and testDebugUnitTest successful",
+  "tests": 26,
+  "failures": 0,
+  "install": "adb install -r: Success",
+  "checks": [
+    "Home visible after user opened app",
+    "DPAD_DOWN to Movies: hero remains below menu and updates selected item",
+    "DPAD_UP restores In visione and hero",
+    "No Jellyfin entry in device crash buffer during check"
+  ],
+  "limits": [
+    "Backgrounds absent in observed configuration; enabled backdrop path not tested in this session",
+    "Other modern screens and mode switching not revalidated in this session",
+    "Visual approval pending; M2 incomplete"
+  ]
+}

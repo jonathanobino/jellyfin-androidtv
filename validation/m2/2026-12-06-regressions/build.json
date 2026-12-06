@@ -1,0 +1,15 @@
+{
+  "apk": "jellyfin-androidtv-v0.19.10-lite.1-debug.apk",
+  "sha256": "9f22c90891bcd6875993ac8ebe2fa80fbd116c5789b41e5996b744a9eadb6efb",
+  "tests": 26,
+  "failures": 0,
+  "build": "assembleDebug + testDebugUnitTest successful",
+  "changes": [
+    "Hero artwork scaled to right-hand 62%",
+    "Explicit menu-to-first-card and detail-action focus routes",
+    "Neutral detail loading state",
+    "Same resolution classification as classic client",
+    "24dp additional spacing before detail actions",
+    "Full detail scrolling with focusable cast cards"
+  ]
+}

@@ -623,4 +623,12 @@
     <string name="modern_space">Spazio</string>
     <string name="modern_delete">Cancella</string>
     <string name="modern_remaining">Ancora %1$s</string>
+    <string name="modern_back">Indietro</string>
+    <string name="modern_seen">Visto</string>
+    <string name="modern_library_count">%1$d titoli nella tua libreria</string>
+    <string name="modern_search_hint">Inserisci un titolo</string>
+    <string name="modern_search_results">Risultati per “%1$s”</string>
+    <string name="modern_result_count">%1$d risultati · Film e serie TV</string>
+    <string name="modern_browse_hint">↑↓ Sfoglia  ·  OK Apri dettaglio  ·  Indietro Home</string>
+    <string name="modern_subtitles_available">Sottotitoli disponibili</string>
 </resources>

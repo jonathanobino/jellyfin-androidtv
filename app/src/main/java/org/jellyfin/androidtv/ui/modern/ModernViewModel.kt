@@ -63,7 +63,7 @@ internal class ModernViewModel(
 				currentCoroutineContext().ensureActive()
 				check(api.accessToken == token) { "Session changed while loading modern screen" }
 				mutableState.value = ModernState(
-					data = if (more) data.copy(items = (previous.items + data.items).distinctBy { it.id }, genres = previous.genres, total = if (data.items.isEmpty()) previous.items.size else data.total) else data,
+					data = if (more) data.copy(items = (previous.items + data.items).distinctBy { it.id }, genres = previous.genres, title = previous.title, total = if (data.items.isEmpty()) previous.items.size else data.total) else data,
 					loaded = true,
 				)
 			} catch (error: CancellationException) {

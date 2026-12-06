@@ -4,10 +4,15 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -18,15 +23,26 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.text.font.FontFamily
+import org.jellyfin.androidtv.auth.repository.UserRepository
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -39,6 +55,9 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -56,6 +75,7 @@ import org.jellyfin.androidtv.data.model.DataRefreshService
 import org.jellyfin.androidtv.data.repository.ItemMutationRepository
 import org.jellyfin.androidtv.data.service.BackgroundService
 import org.jellyfin.androidtv.preference.UserPreferences
+import org.jellyfin.androidtv.ui.composable.getResolutionName
 import org.jellyfin.androidtv.ui.base.Icon
 import org.jellyfin.androidtv.ui.base.button.Button
 import org.jellyfin.androidtv.ui.base.button.ButtonDefaults
@@ -79,33 +99,48 @@ private val Muted = Color(0xFF9AAABD)
 private val Panel = Color(0xFF1C2532)
 private val LocalHandles = staticCompositionLocalOf { mutableMapOf<String, FocusRequester>() }
 private val LocalFocusKey = staticCompositionLocalOf<(String) -> Unit> { {} }
+private val LocalContentDown = staticCompositionLocalOf<() -> Unit> { {} }
+private val LocalActionsDown = staticCompositionLocalOf<() -> Boolean> { { false } }
+private val LocalCardUp = staticCompositionLocalOf<(String?) -> Unit> { {} }
+
+// TV's default pivot scrolls even a fully visible action into the middle of the viewport.
+// Move only enough to reveal the focused content, keeping an initially visible hero in place.
+@OptIn(ExperimentalFoundationApi::class)
+private object ModernBringIntoViewSpec : BringIntoViewSpec {
+	override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = when {
+		offset < 0f -> offset
+		offset + size > containerSize -> (offset + size - containerSize).coerceAtMost(offset.coerceAtLeast(0f))
+		else -> 0f
+	}
+}
 
 @Composable
 private fun Label(text: String, size: Int = 16, color: Color = Color.White, bold: Boolean = false, lines: Int = 1, modifier: Modifier = Modifier) {
-	BasicText(text, modifier, style = TextStyle(color = color, fontSize = size.sp,
+	BasicText(text, modifier, style = TextStyle(color = color, fontFamily = FontFamily.SansSerif, fontSize = size.sp, lineHeight = (size * 1.2).sp,
 		fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal), maxLines = lines, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
 private fun handle(key: String): FocusRequester {
 	val handles = LocalHandles.current
-	val requester = remember(key) { FocusRequester() }
-	DisposableEffect(key, handles) {
-		handles[key] = requester
-		onDispose { if (handles[key] === requester) handles.remove(key) }
-	}
-	return requester
+	// Directional links can refer to a target before its lazy item is composed.
+	return remember(key, handles) { handles.getOrPut(key) { FocusRequester() } }
 }
 
 @Composable
 private fun Action(text: String, key: String, modifier: Modifier = Modifier, active: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
 	val focused = LocalFocusKey.current
+	val actionsDown = LocalActionsDown.current
+	val cardUp = LocalCardUp.current
 	Button(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(7.dp),
-		modifier = modifier.focusRequester(handle(key)).onFocusChanged { if (it.isFocused) focused(key) },
+		modifier = modifier.height(34.dp).onPreviewKeyEvent {
+			if (key in setOf("play", "restart", "favorite", "watched", "season") && it.key == Key.DirectionDown && it.type == KeyEventType.KeyDown) { actionsDown() }
+			else if (key == "season" && it.key == Key.DirectionUp && it.type == KeyEventType.KeyDown) { cardUp(null); true } else false
+		}.focusRequester(handle(key)).onFocusChanged { if (it.isFocused) focused(key) },
 		colors = ButtonDefaults.colors(containerColor = if (active) Color(0xFF354050) else Panel,
 			contentColor = Color.White, focusedContainerColor = Color(0xFFF3F5FA), focusedContentColor = Canvas, disabledContainerColor = Panel.copy(alpha = .5f), disabledContentColor = Muted),
-		contentPadding = PaddingValues(horizontal = 13.dp, vertical = 9.dp),
-	) { org.jellyfin.androidtv.ui.base.Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+		contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+	) { org.jellyfin.androidtv.ui.base.Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 internal fun BaseItemDto.modernImage() = itemImages[ImageType.THUMB]
@@ -130,10 +165,14 @@ private fun Artwork(item: BaseItemDto, modifier: Modifier) {
 }
 
 @Composable
-private fun MediaCard(item: BaseItemDto, key: String, modifier: Modifier = Modifier, onFocus: (BaseItemDto) -> Unit, onClick: () -> Unit) {
+private fun MediaCard(item: BaseItemDto, key: String, modifier: Modifier = Modifier, onFocus: (BaseItemDto) -> Unit, onClick: () -> Unit, episodeDetails: Boolean = false, upKey: String? = null) {
 	var focused by remember { mutableStateOf(false) }
 	val changed = LocalFocusKey.current
-	Column(modifier.focusRequester(handle(key)).onFocusChanged {
+	val upTarget = upKey?.let { handle(it) }
+	val cardUp = LocalCardUp.current
+	Column(modifier.onPreviewKeyEvent {
+		if (upKey != null && it.key == Key.DirectionUp && it.type == KeyEventType.KeyDown) { cardUp(upKey); true } else false
+	}.focusProperties { if (upTarget != null) up = upTarget }.focusRequester(handle(key)).onFocusChanged {
 		focused = it.isFocused
 		if (focused) { changed(key); onFocus(item) }
 	}.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)) {
@@ -148,10 +187,10 @@ private fun MediaCard(item: BaseItemDto, key: String, modifier: Modifier = Modif
 				}
 			}
 		}
-		Spacer(Modifier.height(6.dp))
-		Label(if (item.type == BaseItemKind.EPISODE) item.seriesName ?: item.name.orEmpty() else item.name.orEmpty(), 14, bold = true)
+		Spacer(Modifier.height(5.dp))
+		Label(if (episodeDetails) listOfNotNull(item.indexNumber?.toString(), item.name).joinToString(". ") else if (item.type == BaseItemKind.EPISODE) item.seriesName ?: item.name.orEmpty() else item.name.orEmpty(), 13, bold = true)
 		Spacer(Modifier.height(3.dp))
-		Label(subtitle(item), 11, Muted)
+		Label(if (episodeDetails) episodeSubtitle(item) else subtitle(item), 10, Muted)
 	}
 }
 
@@ -176,14 +215,21 @@ private fun Backdrop(item: BaseItemDto?, enabled: Boolean, detail: Boolean) {
 	// No image request, image layer or animation is composed when backgrounds are disabled.
 	if (enabled && url != null) {
 		val request = remember(url) { ImageRequest.Builder(context).data(url).size(ModernArtworkPolicy.WIDTH, ModernArtworkPolicy.HEIGHT).crossfade(false).build() }
-		Box(Modifier.fillMaxWidth().height(if (detail) 390.dp else 305.dp)) {
-			AsyncImage(model = request, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-			Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Canvas, Canvas.copy(alpha = .8f), Color.Transparent))))
-			Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Canvas))))
+		Box(Modifier.fillMaxWidth().height(if (detail) 340.dp else 285.dp).clipToBounds()) {
+			// Fit the complete frame into the right-hand 62%, rather than enlarging it to the screen.
+			// Only the fades obscure its edges; the source itself is never centre-cropped.
+			Box(Modifier.align(Alignment.TopEnd).fillMaxWidth(.62f).wrapContentHeight(Alignment.Top, unbounded = true).aspectRatio(16f / 9f)) {
+				AsyncImage(model = request, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.TopEnd)
+				Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+					0f to Canvas, .22f to Canvas.copy(alpha = .75f), .60f to Canvas.copy(alpha = .1f), 1f to Color.Transparent)))
+			}
+			Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+				0f to Canvas.copy(alpha = .6f), .20f to Color.Transparent, .48f to Canvas.copy(alpha = .08f), 1f to Canvas)))
 		}
 	}
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ModernScreen(model: ModernViewModel) {
 	val state by model.state.collectAsState()
@@ -198,12 +244,39 @@ internal fun ModernScreen(model: ModernViewModel) {
 	val handles = remember { mutableMapOf<String, FocusRequester>() }
 	var initialFocus by remember { mutableStateOf(true) }
 	val columnState = rememberLazyListState()
+	val firstHomeRowState = rememberLazyListState()
+	val focusScope = rememberCoroutineScope()
+	var detailActionKey by rememberSaveable { mutableStateOf("play") }
 	val gridState = rememberLazyGridState()
 	var query by rememberSaveable { mutableStateOf("") }
 	var genre by rememberSaveable { mutableStateOf<String?>(null) }
 	var newest by rememberSaveable { mutableStateOf(false) }
-	var showGenres by rememberSaveable { mutableStateOf(false) }
 	val activity = LocalActivity.current
+	fun enterContent(fromActions: Boolean = false) {
+		focusScope.launch {
+			val target = when (model.kind) {
+				"home" -> {
+					columnState.scrollToItem(0)
+					firstHomeRowState.scrollToItem(0)
+					state.data.rows.firstOrNull()?.items?.firstOrNull()?.let { "row:0:${it.id}" }
+				}
+				"detail" -> if (fromActions && state.data.items.isNotEmpty()) {
+					// Hero is index 0; a season selector, if present, is index 1.
+					val rowIndex = if (state.data.seasons.isNotEmpty()) 2 else 1
+					val rowVisible = columnState.layoutInfo.visibleItemsInfo.any { it.index == rowIndex }
+					if (!rowVisible) columnState.scrollToItem(rowIndex)
+					"detail:${state.data.items.first().id}"
+				} else { columnState.scrollToItem(0); "play" }
+				"search" -> "key:A"
+				else -> {
+					gridState.scrollToItem(0)
+					state.data.items.firstOrNull()?.let { "grid:${it.id}" }
+				}
+			}
+			repeat(2) { withFrameNanos {} }
+			handles[target]?.requestFocus()
+		}
+	}
 	fun open(kind: String, id: String? = null) { navigation.navigate(fragmentDestination<ModernFragment>("kind" to kind, "id" to id)) }
 	fun openItem(item: BaseItemDto, library: Boolean = false) { open(if (library) "library" else "detail", item.id.toString()) }
 
@@ -221,7 +294,7 @@ internal fun ModernScreen(model: ModernViewModel) {
 		onDispose { owner.lifecycle.removeObserver(observer); backgrounds.clearBackgrounds() }
 	}
 	LaunchedEffect(state.data) {
-		val all = state.data.rows.flatMap { it.items } + state.data.items
+		val all = state.data.rows.filterNot { it.libraries }.flatMap { it.items } + state.data.items
 		selected = state.data.detail ?: all.firstOrNull { it.id == selected?.id } ?: all.firstOrNull()
 	}
 	LaunchedEffect(query) { if (model.kind == "search") model.search(query) }
@@ -233,7 +306,7 @@ internal fun ModernScreen(model: ModernViewModel) {
 			val fallback = when (model.kind) {
 				"detail" -> "play"
 				"search" -> "key:A"
-				"home" -> state.data.rows.firstOrNull()?.items?.firstOrNull()?.let { "row:0:${it.id}" }
+				"home" -> "nav:home"
 				else -> state.data.items.firstOrNull()?.let { "grid:${it.id}" }
 			}
 			try { (handles[focusedKey] ?: handles[fallback] ?: handles["nav:home"])?.requestFocus() } catch (_: IllegalStateException) { }
@@ -245,69 +318,123 @@ internal fun ModernScreen(model: ModernViewModel) {
 		if (model.kind !in listOf("home", "detail") && lastVisible >= state.data.items.size - 8 && state.data.items.isNotEmpty() && !state.loading && !state.failed) model.more()
 	}
 
-	CompositionLocalProvider(LocalHandles provides handles, LocalFocusKey provides { focusedKey = it }) {
+	CompositionLocalProvider(LocalHandles provides handles, LocalFocusKey provides {
+		if (state.loaded) focusedKey = it
+		if (it in setOf("play", "restart", "favorite", "watched")) detailActionKey = it
+	}, LocalContentDown provides { enterContent() }, LocalActionsDown provides { if (state.data.items.isNotEmpty()) { enterContent(fromActions = true); true } else false }, LocalCardUp provides { requestedKey ->
+		focusScope.launch {
+			val targetKey = requestedKey ?: detailActionKey
+			columnState.scrollToItem(if (targetKey == "season") 1 else 0)
+			repeat(2) { withFrameNanos {} }
+			handles[targetKey]?.requestFocus()
+		}
+	}, LocalBringIntoViewSpec provides ModernBringIntoViewSpec) {
 		Box(Modifier.fillMaxSize().background(Canvas)) {
 			if (model.kind == "home" || model.kind == "detail") Backdrop(selected, backdrops, model.kind == "detail")
 			Column(Modifier.fillMaxSize()) {
 				ModernNav(model.kind, onHome = { navigation.reset(clearHistory = true) }, onMovies = { open("movies") }, onSeries = { open("series") }, onSearch = { open("search") })
 				when (model.kind) {
-					"home" -> LazyColumn(state = columnState, contentPadding = PaddingValues(bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-						item(key = "hero") { Hero(selected, detail = false) }
-						itemsIndexed(state.data.rows, key = { index, _ -> "row:$index" }) { index, row ->
-							MediaRow(row.title, row.items, "row:$index", onFocus = { selected = it }, onClick = { openItem(it, row.libraries) })
+					"home" -> Column(Modifier.weight(1f).fillMaxWidth()) {
+						// The preview is not a lazy-list item: focus scrolling must never hide it behind the menu.
+						Hero(selected, detail = false)
+						LazyColumn(state = columnState, modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
+							contentPadding = PaddingValues(top = 8.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+							itemsIndexed(state.data.rows, key = { index, _ -> "row:$index" }) { index, row ->
+								MediaRow(row.title, row.items, "row:$index", onFocus = { if (!row.libraries) selected = it }, onClick = { openItem(it, row.libraries) }, listState = if (index == 0) firstHomeRowState else null)
+							}
+							item { Status(state, model::refresh) }
 						}
-						item { Status(state, model::refresh) }
 					}
-					"detail" -> LazyColumn(state = columnState, contentPadding = PaddingValues(bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-						item(key = "hero") { Hero(state.data.detail, detail = true) }
-						item { DetailActions(state.data, state.loading, onRefresh = model::refresh) }
+					"detail" -> if (state.data.detail == null) {
+						Box(Modifier.weight(1f).fillMaxWidth().padding(top = 50.dp)) { Status(state, model::refresh) }
+					} else LazyColumn(state = columnState, modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentPadding = PaddingValues(bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+						item(key = "hero") {
+							Column {
+								Row(Modifier.padding(start = 42.dp, top = 6.dp)) {
+									Action("‹  " + stringResource(R.string.modern_back), "back") { navigation.goBack() }
+								}
+								Hero(state.data.detail, detail = true)
+								Spacer(Modifier.height(24.dp))
+								DetailActions(state.data, state.loading, onRefresh = model::refresh)
+							}
+						}
 						if (state.data.seasons.isNotEmpty()) item {
-							Row(Modifier.padding(horizontal = 42.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-								Label(stringResource(R.string.lbl_episodes), 20, bold = true)
-								LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-								itemsIndexed(state.data.seasons, key = { _, season -> season.id.toString() }) { _, season ->
-									Action(season.name.orEmpty(), "season:${season.id}") { model.season(season.id) }
-								}
-								}
+							Row(Modifier.padding(start = 42.dp, end = 42.dp, top = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+								Label(stringResource(R.string.lbl_episodes), 18, bold = true, modifier = Modifier.weight(1f))
+								val seasons = state.data.seasons
+								ChoiceMenu(seasons.firstOrNull { it.id == state.data.selectedSeason }?.name.orEmpty(), "season",
+									seasons.map { it.name.orEmpty() }, seasons.indexOfFirst { it.id == state.data.selectedSeason }.coerceAtLeast(0)) { model.season(seasons[it].id) }
 							}
 						}
 						if (state.data.items.isNotEmpty()) item {
-							MediaRow(if (state.data.seasons.isNotEmpty()) "" else stringResource(R.string.modern_related), state.data.items, "detail", onFocus = {}, onClick = { openItem(it) })
+							MediaRow(if (state.data.seasons.isNotEmpty()) "" else stringResource(R.string.modern_related), state.data.items, "detail", onFocus = {}, onClick = { openItem(it) }, episodeDetails = state.data.seasons.isNotEmpty(), cardWidth = if (state.data.seasons.isEmpty()) 164 else 195, upKey = if (state.data.seasons.isNotEmpty()) "season" else detailActionKey)
 						}
 						val people = state.data.detail?.people.orEmpty()
 						if (people.isNotEmpty()) item {
-							Column(Modifier.padding(horizontal = 42.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-								Label(stringResource(R.string.modern_cast), 20, bold = true)
-								Label(people.take(12).joinToString("  ·  ") { it.name.orEmpty() }, 14, Muted, lines = 3)
+							Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+								Label(stringResource(R.string.modern_cast), 18, bold = true, modifier = Modifier.padding(horizontal = 42.dp))
+								LazyRow(contentPadding = PaddingValues(horizontal = 42.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+									itemsIndexed(people, key = { index, person -> "$index:${person.id}" }) { _, person ->
+										var focused by remember { mutableStateOf(false) }
+										Column(Modifier.width(164.dp).height(78.dp).border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(7.dp))
+											.onFocusChanged { focused = it.isFocused }.focusable().background(Panel, RoundedCornerShape(7.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+											Label(person.name.orEmpty(), 12, bold = true, lines = 2)
+											person.role?.let { Label(it, 10, Muted, lines = 2) }
+										}
+									}
+								}
 							}
 						}
 						item { Status(state, model::refresh) }
 					}
-					else -> {
-						Row(Modifier.padding(horizontal = 42.dp, vertical = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-							Label(stringResource(when (model.kind) { "search" -> R.string.lbl_search; "series" -> R.string.lbl_series; else -> R.string.lbl_movies }), 28, bold = true, modifier = Modifier.weight(1f))
-							if (model.kind != "search") {
-								Action(genre ?: stringResource(R.string.modern_genres), "filter", active = showGenres) { showGenres = !showGenres }
-								Action(stringResource(if (newest) R.string.modern_newest else R.string.modern_az), "sort") { newest = !newest; model.sort(newest) }
+					else -> Column(Modifier.weight(1f).fillMaxWidth()) {
+						val search = model.kind == "search"
+						Row(Modifier.padding(start = 42.dp, end = 42.dp, top = 16.dp, bottom = 20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+							Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+								Label(if (search) stringResource(R.string.lbl_search) else state.data.title ?: stringResource(if (model.kind == "series") R.string.lbl_series else R.string.lbl_movies), 28, bold = true)
+								if (!search && state.loaded) Label(stringResource(R.string.modern_library_count, state.data.total), 11, Muted)
+							}
+							if (!search) {
+								val choices = listOf(stringResource(R.string.modern_all)) + state.data.genres
+								ChoiceMenu(genre ?: stringResource(R.string.modern_genres), "filter", choices, choices.indexOf(genre).coerceAtLeast(0)) { genre = state.data.genres.getOrNull(it - 1) }
+								ChoiceMenu(stringResource(if (newest) R.string.modern_newest else R.string.modern_az), "sort", listOf(stringResource(R.string.modern_az), stringResource(R.string.modern_newest)), if (newest) 1 else 0) { newest = it == 1 }
 							}
 						}
-						if (showGenres) LazyRow(contentPadding = PaddingValues(horizontal = 42.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-							item { Action(stringResource(R.string.modern_all), "genre:all", active = genre == null) { genre = null; model.filter(null) } }
-							itemsIndexed(state.data.genres, key = { _, name -> name }) { _, name -> Action(name, "genre:$name", active = genre == name) { genre = name; model.filter(name) } }
-						}
-						Row(Modifier.fillMaxSize()) {
-							if (model.kind == "search") SearchKeyboard(query, { query = it }, Modifier.width(310.dp).padding(start = 42.dp, end = 22.dp, top = 8.dp))
-							LazyVerticalGrid(columns = GridCells.Adaptive(if (model.kind == "search") 190.dp else 195.dp), state = gridState,
-								modifier = Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(start = if (model.kind == "search") 8.dp else 42.dp, end = 42.dp, top = 8.dp, bottom = 32.dp),
-								horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-								gridItemsIndexed(state.data.items, key = { _, item -> item.id.toString() }) { _, item -> MediaCard(item, "grid:${item.id}", Modifier.fillMaxWidth(), onFocus = { selected = it }, onClick = { openItem(item) }) }
-								item(span = { GridItemSpan(maxLineSpan) }) { Status(state, model::refresh) }
+						Row(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+							if (search) SearchKeyboard(query, { query = it }, Modifier.width(337.dp).padding(start = 42.dp, end = 28.dp))
+							Column(Modifier.weight(1f).fillMaxHeight()) {
+								if (search) Column(Modifier.padding(start = 18.dp, end = 42.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+									Label(if (query.isBlank()) stringResource(R.string.modern_search_hint) else stringResource(R.string.modern_search_results, query), 18, bold = true)
+									if (query.isNotBlank() && state.loaded) Label(stringResource(R.string.modern_result_count, state.data.total), 11, Muted)
+								}
+								LazyVerticalGrid(columns = GridCells.Fixed(if (search) 2 else 4), state = gridState,
+									modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = if (search) 18.dp else 42.dp, end = 42.dp, top = 4.dp, bottom = 24.dp),
+									horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+									gridItemsIndexed(state.data.items, key = { _, item -> item.id.toString() }) { _, item -> MediaCard(item, "grid:${item.id}", Modifier.fillMaxWidth(), onFocus = { selected = it }, onClick = { openItem(item) }) }
+									item(span = { GridItemSpan(maxLineSpan) }) { Status(state, model::refresh) }
+								}
 							}
 						}
+						if (!search) Label(stringResource(R.string.modern_browse_hint), 10, Muted, modifier = Modifier.padding(start = 42.dp, bottom = 10.dp))
 					}
 				}
 			}
 		}
+	}
+}
+
+@Composable
+private fun NavTab(text: String, key: String, active: Boolean, onClick: () -> Unit) {
+	val focusChanged = LocalFocusKey.current
+	val contentDown = LocalContentDown.current
+	Button(onClick = onClick, shape = CircleShape,
+		modifier = Modifier.onPreviewKeyEvent {
+			if (it.key == Key.DirectionDown && it.type == KeyEventType.KeyDown) { contentDown(); true } else false
+		}.focusRequester(handle(key)).onFocusChanged { if (it.isFocused) focusChanged(key) },
+		colors = ButtonDefaults.colors(containerColor = if (active) Color.White.copy(alpha = .13f) else Color.Transparent,
+			contentColor = if (active) Color.White else Color(0xFFB6BECB), focusedContainerColor = Color.White, focusedContentColor = Canvas),
+		contentPadding = PaddingValues(horizontal = 13.dp, vertical = 7.dp)) {
+		org.jellyfin.androidtv.ui.base.Text(text, fontSize = 13.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
 	}
 }
 
@@ -317,44 +444,72 @@ private fun ModernNav(kind: String, onHome: () -> Unit, onMovies: () -> Unit, on
 	val context = LocalContext.current
 	val session = koinInject<SessionRepository>()
 	val media = koinInject<MediaManager>()
-	val iconColors = ButtonDefaults.colors(containerColor = Panel, contentColor = Color.White, focusedContainerColor = Color.White, focusedContentColor = Canvas)
-	Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 42.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-		Label("JELLYFIN", 13, bold = true)
-		Label("LITE", 10, Muted)
-		Spacer(Modifier.weight(1f))
-		Action(stringResource(R.string.lbl_home), "nav:home", active = kind == "home", onClick = onHome)
-		Action(stringResource(R.string.lbl_movies), "nav:movies", active = kind == "movies", onClick = onMovies)
-		Action(stringResource(R.string.lbl_series), "nav:series", active = kind == "series", onClick = onSeries)
-		Action(stringResource(R.string.lbl_search), "nav:search", active = kind == "search", onClick = onSearch)
-		Spacer(Modifier.weight(1f))
-		Button(onClick = { activity?.startActivity(ActivityDestinations.userPreferences(context)) }, modifier = Modifier.size(38.dp), colors = iconColors, contentPadding = PaddingValues(8.dp)) {
-			Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.lbl_settings))
+	val userRepository = koinInject<UserRepository>()
+	val user by userRepository.currentUser.collectAsState()
+	val focusChanged = LocalFocusKey.current
+	val iconColors = ButtonDefaults.colors(containerColor = Color.Transparent, contentColor = Color(0xFFC7CED9), focusedContainerColor = Color.White, focusedContentColor = Canvas)
+	Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 42.dp)) {
+		Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+			BasicText("JELLYFIN", style = TextStyle(color = Color(0xFFE3E7EE), fontFamily = FontFamily.SansSerif, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp))
+			BasicText("LITE", style = TextStyle(color = Color(0xFF8BA3BB), fontSize = 7.sp, letterSpacing = 1.5.sp))
 		}
-		Button(onClick = { media.clearAudioQueue(); session.destroyCurrentSession(); activity?.startActivity(ActivityDestinations.startup(context)); activity?.finish() }, modifier = Modifier.size(38.dp), colors = iconColors, contentPadding = PaddingValues(8.dp)) {
-			Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_user), contentDescription = stringResource(R.string.lbl_switch_user))
+		Row(Modifier.align(Alignment.Center).focusRestorer().focusGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+			NavTab(stringResource(R.string.lbl_home), "nav:home", kind == "home", onHome)
+			NavTab(stringResource(R.string.lbl_movies), "nav:movies", kind == "movies", onMovies)
+			NavTab(stringResource(R.string.lbl_series), "nav:series", kind == "series", onSeries)
+			NavTab(stringResource(R.string.lbl_search), "nav:search", kind == "search", onSearch)
+		}
+		Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+			Button(onClick = { activity?.startActivity(ActivityDestinations.userPreferences(context)) },
+				modifier = Modifier.size(32.dp).focusRequester(handle("nav:settings")).onFocusChanged { if (it.isFocused) focusChanged("nav:settings") },
+				shape = CircleShape, colors = iconColors, contentPadding = PaddingValues(7.dp)) {
+				Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.lbl_settings))
+			}
+			Button(onClick = { media.clearAudioQueue(); session.destroyCurrentSession(); activity?.startActivity(ActivityDestinations.startup(context)); activity?.finish() },
+				modifier = Modifier.size(28.dp).focusRequester(handle("nav:user")).onFocusChanged { if (it.isFocused) focusChanged("nav:user") },
+				shape = CircleShape, colors = ButtonDefaults.colors(containerColor = Color(0xFF2A3545), contentColor = Color(0xFFD9E3ED), focusedContainerColor = Color.White, focusedContentColor = Canvas), contentPadding = PaddingValues(6.dp)) {
+				org.jellyfin.androidtv.ui.base.Text(user?.name.orEmpty().take(1).uppercase().ifBlank { "•" }, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+			}
 		}
 	}
 }
 
 @Composable
 private fun Hero(item: BaseItemDto?, detail: Boolean) {
+	val title = (if (item?.type == BaseItemKind.EPISODE) item.seriesName ?: item.name else item?.name)
+		?: if (detail) "" else stringResource(R.string.home_section_continue_unified)
+	val longTitle = title.length > 27
 	val series = item?.type == BaseItemKind.SERIES || item?.type == BaseItemKind.SEASON
-	Column(Modifier.fillMaxWidth().heightIn(min = if (detail && !series) 200.dp else if (detail) 145.dp else 175.dp).padding(start = 42.dp, end = 42.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-		val title = if (item?.type == BaseItemKind.EPISODE) item.seriesName ?: item.name else item?.name
-		Label(title ?: stringResource(R.string.home_section_continue_unified), if (detail) 38 else 34, bold = true, lines = 2, modifier = Modifier.fillMaxWidth(.65f))
-		if (item != null) {
-			Label(listOfNotNull(item.productionYear?.toString(), item.genres?.take(2)?.joinToString(" · "), item.runTimeTicks?.let { TimeUtils.formatMillis(it / 10_000) }).filter { it.isNotBlank() }.joinToString(" · "), 12, Muted)
-			Label(item.overview.orEmpty(), 15, Color(0xFFDCE3EE), lines = if (detail) 3 else 2, modifier = Modifier.fillMaxWidth(.64f))
+	val metadata = listOfNotNull(item?.productionYear?.toString(), item?.genres?.take(2)?.joinToString(" · "),
+		if (detail && !series) item?.runTimeTicks?.takeIf { it > 0L }?.let { TimeUtils.formatMillis(it / 10_000) } else null, item?.officialRating).filter { it.isNotBlank() }.joinToString(" · ")
+	val overview = remember(item?.overview) { androidx.core.text.HtmlCompat.fromHtml(item?.overview.orEmpty(), androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY).toString().trim() }
+	Column((if (detail) Modifier.heightIn(min = if (series) 155.dp else 182.dp) else Modifier.height(198.dp))
+		.fillMaxWidth().padding(start = 42.dp, end = 42.dp, top = if (detail) 14.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+		if (!detail && item != null) {
+			val type = stringResource(if (item.type == BaseItemKind.EPISODE || item.type == BaseItemKind.SERIES) R.string.lbl_series else R.string.lbl_movies)
+			BasicText(type.uppercase(), style = TextStyle(color = Muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp))
 		}
+		BasicText(title, modifier = Modifier.fillMaxWidth(.7f), style = TextStyle(color = Color.White, fontFamily = FontFamily.SansSerif,
+			fontSize = (if (longTitle) 36 else 50).sp, lineHeight = (if (longTitle) 40 else 54).sp, fontWeight = FontWeight.Bold,
+			letterSpacing = if (title.length < 14) 1.5.sp else 0.sp), maxLines = if (!detail && !longTitle) 1 else 2, overflow = TextOverflow.Ellipsis)
+		if (metadata.isNotBlank()) Label(metadata, 12, Muted)
+		if (overview.isNotBlank()) Label(overview, 14, Color(0xFFDCE3EE), lines = if (detail) 2 else if (longTitle) 1 else 2, modifier = Modifier.fillMaxWidth(.64f))
+		if (detail) {
+			val streams = item?.mediaStreams.orEmpty()
+			val media = listOfNotNull(streams.firstOrNull { it.type == org.jellyfin.sdk.model.api.MediaStreamType.VIDEO }?.let { video -> if (video.width != null && video.height != null) getResolutionName(video.width ?: 0, video.height ?: 0, video.isInterlaced) else null }, streams.firstOrNull { it.type == org.jellyfin.sdk.model.api.MediaStreamType.AUDIO }?.let { it.language?.uppercase() ?: it.codec?.uppercase() }, stringResource(R.string.modern_subtitles_available).takeIf { streams.any { it.type == org.jellyfin.sdk.model.api.MediaStreamType.SUBTITLE } }).joinToString(" · ")
+			if (media.isNotBlank()) Label(media, 10, Muted, modifier = Modifier.fillMaxWidth(.8f))
+		}
+		if (!detail && !longTitle && item?.type == BaseItemKind.EPISODE) Label(subtitle(item), 11, Muted, modifier = Modifier.fillMaxWidth(.7f))
 	}
 }
 
 @Composable
-private fun MediaRow(title: String, items: List<BaseItemDto>, key: String, onFocus: (BaseItemDto) -> Unit, onClick: (BaseItemDto) -> Unit) {
-	Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-		if (title.isNotBlank()) Label(title, 20, bold = true, modifier = Modifier.padding(horizontal = 42.dp))
-		LazyRow(modifier = Modifier.focusRestorer().focusGroup(), contentPadding = PaddingValues(horizontal = 42.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-			itemsIndexed(items, key = { _, item -> item.id.toString() }) { _, item -> MediaCard(item, "$key:${item.id}", Modifier.width(195.dp), onFocus, onClick = { onClick(item) }) }
+private fun MediaRow(title: String, items: List<BaseItemDto>, key: String, onFocus: (BaseItemDto) -> Unit, onClick: (BaseItemDto) -> Unit, episodeDetails: Boolean = false, cardWidth: Int = 195, listState: LazyListState? = null, upKey: String? = null) {
+	val rowState = listState ?: rememberLazyListState()
+	Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+		if (title.isNotBlank()) Label(title, 18, bold = true, modifier = Modifier.padding(horizontal = 42.dp))
+		LazyRow(state = rowState, modifier = Modifier.focusRestorer().focusGroup(), contentPadding = PaddingValues(horizontal = 42.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+			itemsIndexed(items, key = { _, item -> item.id.toString() }) { _, item -> MediaCard(item, "$key:${item.id}", Modifier.width(cardWidth.dp), onFocus, onClick = { onClick(item) }, episodeDetails = episodeDetails, upKey = upKey) }
 		}
 	}
 }
@@ -409,15 +564,57 @@ private fun DetailActions(data: ModernData, loading: Boolean, onRefresh: () -> U
 }
 
 @Composable
-private fun SearchKeyboard(query: String, onQuery: (String) -> Unit, modifier: Modifier) {
-	Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-		BasicTextField(query, onQuery, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 20.sp),
-			modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(7.dp)).padding(12.dp))
-		val characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-		for (row in characters.chunked(6)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-			for (letter in row) Action(letter.toString(), "key:$letter", Modifier.width(37.dp)) { onQuery((query + letter).take(120)) }
+private fun episodeSubtitle(item: BaseItemDto): String {
+	val duration = item.runTimeTicks ?: 0L
+	val position = item.userData?.playbackPositionTicks ?: 0L
+	return listOfNotNull(duration.takeIf { it > 0 }?.let { TimeUtils.formatMillis(it / 10_000) },
+		when {
+			position in 1 until duration -> stringResource(R.string.modern_remaining, TimeUtils.formatMillis((duration - position) / 10_000))
+			item.userData?.played == true -> stringResource(R.string.modern_seen)
+			else -> null
+		}).joinToString(" · ")
+}
+
+@Composable
+private fun ChoiceMenu(label: String, key: String, choices: List<String>, selected: Int, onChoice: (Int) -> Unit) {
+	var expanded by remember { mutableStateOf(false) }
+	var restoreFocus by remember { mutableStateOf(false) }
+	val handles = LocalHandles.current
+	fun dismiss() { expanded = false; restoreFocus = true }
+	LaunchedEffect(expanded, restoreFocus) {
+		if (!expanded && restoreFocus) {
+			repeat(2) { withFrameNanos {} }
+			handles[key]?.requestFocus()
+			restoreFocus = false
 		}
-		Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+	}
+	Box {
+		Action("$label  ▾", key) { expanded = true }
+		if (expanded) Popup(alignment = Alignment.TopEnd, offset = IntOffset(0, with(LocalDensity.current) { 40.dp.roundToPx() }),
+			onDismissRequest = { dismiss() }, properties = PopupProperties(focusable = true)) {
+			val listState = rememberLazyListState(initialFirstVisibleItemIndex = selected)
+			LazyColumn(state = listState, modifier = Modifier.width(235.dp).heightIn(max = 240.dp).background(Panel, RoundedCornerShape(8.dp)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+				itemsIndexed(choices) { index, value -> Action(value, "$key:option:$index", Modifier.fillMaxWidth(), active = index == selected) { onChoice(index); dismiss() } }
+			}
+			LaunchedEffect(Unit) {
+				withFrameNanos { }
+				handles["$key:option:$selected"]?.requestFocus()
+			}
+		}
+	}
+}
+
+@Composable
+private fun SearchKeyboard(query: String, onQuery: (String) -> Unit, modifier: Modifier) {
+	Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+		BasicTextField(query, { onQuery(it.take(120)) }, singleLine = true, keyboardOptions = KeyboardOptions.Default.copy(showKeyboardOnFocus = false), textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+			modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(7.dp)).padding(12.dp))
+		Label(stringResource(R.string.modern_search_hint), 10, Muted, modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
+		val characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+		for (row in characters.chunked(6)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+			for (letter in row) Action(letter.toString(), "key:$letter", Modifier.weight(1f)) { onQuery((query + letter).take(120)) }
+		}
+		Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
 			Action(stringResource(R.string.modern_space), "space", Modifier.weight(1f)) { onQuery((query + " ").take(120)) }
 			Action(stringResource(R.string.modern_delete), "delete", Modifier.weight(1f)) { onQuery(query.dropLast(1)) }
 		}

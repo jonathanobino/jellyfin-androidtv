@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "device": "Tank API22",
+  "apk_sha256": "9f22c90891bcd6875993ac8ebe2fa80fbd116c5789b41e5996b744a9eadb6efb",
+  "passed": [
+    "Home focused after clean app start",
+    "Down from Home focuses first In visione card",
+    "Mission Impossible detail starts with Play focused and full title visible",
+    "Video resolution displayed as 1080p",
+    "Additional spacing before actions visible",
+    "Down from Play focuses first related card",
+    "Up from first related card returns to Play",
+    "Second Down from related content scrolls to focusable cast cards"
+  ],
+  "notes": [
+    "Photos have a visible top inset in this interaction build; final visual adjustment removes only that inset",
+    "Search system keyboard overlay found during testing; separate fix in progress",
+    "Loading placeholder changed to neutral state in source; no frame-by-frame capture performed",
+    "No playback or watched/favorite mutations used in these checks"
+  ]
+}

@@ -613,4 +613,12 @@
     <string name="modern_space">Space</string>
     <string name="modern_delete">Delete</string>
     <string name="modern_remaining">%1$s remaining</string>
+    <string name="modern_back">Back</string>
+    <string name="modern_seen">Watched</string>
+    <string name="modern_library_count">%1$d titles in your library</string>
+    <string name="modern_search_hint">Enter a title</string>
+    <string name="modern_search_results">Results for “%1$s”</string>
+    <string name="modern_result_count">%1$d results · Movies and TV shows</string>
+    <string name="modern_browse_hint">↑↓ Browse  ·  OK Open details  ·  Back Home</string>
+    <string name="modern_subtitles_available">Subtitles available</string>
 </resources>
