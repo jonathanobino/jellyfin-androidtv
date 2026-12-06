@@ -1,0 +1,26 @@
+{
+  "apk_sha256": "853a71a9088a7d4167ca40a79e055c8f47d338c33e657b2cbcc54499da86d775",
+  "unit_tests": {
+    "tests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "minSdk": 21,
+  "device": "Tank 192.168.1.221",
+  "package": "org.jellyfin.androidtv.lite.debug",
+  "installation": "pm install -r: Success; startup Status: ok",
+  "changes": [
+    "Detail backdrop fades gradually to canvas within artwork bounds",
+    "Removed navigation hint footer from modern Film and TV libraries"
+  ],
+  "visual_validation": {
+    "detail": "Mission: Impossible loaded; gradual lower fade visible; Play focused",
+    "library_film": "Loaded with first card focused; navigation hints absent",
+    "library_tv": "Uses the same modified browse component; no separate device screenshot",
+    "screenshots": [
+      "detail.png",
+      "library-film.png"
+    ]
+  }
+}

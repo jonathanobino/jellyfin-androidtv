@@ -1,0 +1,12 @@
+{
+  "apk_sha256": "ae0bf5c14934cc2017aa1e725897ba618b66b066a51f9355cd97bd334d0d2f95",
+  "tests": 26,
+  "failures": 0,
+  "errors": 0,
+  "before": "D-pad Down from Play left focus on Play; log contains FocusRequester is not initialized. Related row had a horizontal offset.",
+  "fixes": [
+    "Scroll related/episode row to first item before requesting focus from actions",
+    "Keep cached detail actions enabled during background refresh"
+  ],
+  "device_validation": "pending"
+}

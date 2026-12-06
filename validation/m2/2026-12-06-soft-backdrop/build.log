@@ -1,0 +1,226 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.1.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Type-safe project accessors is an incubating feature.
+Project accessors enabled, but root project name not explicitly set for 'buildSrc'. Checking out the project in different folders will impact the generated code and implicitly the buildscript classpath, breaking caching.
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:dataBindingMergeDependencyArtifactsDebug UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:generateDebugResources
+> Task :app:prepareLibraryDefinitionsDebug UP-TO-DATE
+> Task :preference:preBuild UP-TO-DATE
+> Task :preference:preDebugBuild UP-TO-DATE
+> Task :preference:generateDebugResValues UP-TO-DATE
+> Task :preference:generateDebugResources UP-TO-DATE
+> Task :preference:packageDebugResources UP-TO-DATE
+> Task :playback:core:preBuild UP-TO-DATE
+> Task :playback:core:preDebugBuild UP-TO-DATE
+> Task :playback:core:generateDebugResValues UP-TO-DATE
+> Task :playback:core:generateDebugResources UP-TO-DATE
+> Task :playback:core:packageDebugResources UP-TO-DATE
+> Task :playback:jellyfin:preBuild UP-TO-DATE
+> Task :playback:jellyfin:preDebugBuild UP-TO-DATE
+> Task :playback:jellyfin:generateDebugResValues UP-TO-DATE
+> Task :playback:jellyfin:generateDebugResources UP-TO-DATE
+> Task :playback:jellyfin:packageDebugResources UP-TO-DATE
+> Task :playback:media3:exoplayer:preBuild UP-TO-DATE
+> Task :playback:media3:exoplayer:preDebugBuild UP-TO-DATE
+> Task :playback:media3:exoplayer:generateDebugResValues UP-TO-DATE
+> Task :playback:media3:exoplayer:generateDebugResources UP-TO-DATE
+> Task :playback:media3:exoplayer:packageDebugResources UP-TO-DATE
+> Task :playback:media3:session:preBuild UP-TO-DATE
+> Task :playback:media3:session:preDebugBuild UP-TO-DATE
+> Task :playback:media3:session:generateDebugResValues UP-TO-DATE
+> Task :playback:media3:session:generateDebugResources UP-TO-DATE
+> Task :playback:media3:session:packageDebugResources UP-TO-DATE
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :preference:dataBindingMergeDependencyArtifactsDebug UP-TO-DATE
+> Task :preference:parseDebugLocalResources UP-TO-DATE
+> Task :preference:dataBindingGenBaseClassesDebug UP-TO-DATE
+> Task :preference:generateDebugRFile UP-TO-DATE
+> Task :playback:core:parseDebugLocalResources UP-TO-DATE
+> Task :playback:core:generateDebugRFile UP-TO-DATE
+> Task :playback:jellyfin:parseDebugLocalResources UP-TO-DATE
+> Task :playback:jellyfin:generateDebugRFile UP-TO-DATE
+> Task :playback:media3:exoplayer:parseDebugLocalResources UP-TO-DATE
+> Task :playback:media3:exoplayer:generateDebugRFile UP-TO-DATE
+> Task :playback:media3:session:parseDebugLocalResources UP-TO-DATE
+> Task :playback:media3:session:generateDebugRFile UP-TO-DATE
+> Task :app:parseDebugLocalResources
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:dataBindingGenBaseClassesDebug
+> Task :preference:writeDebugAarMetadata UP-TO-DATE
+> Task :playback:core:writeDebugAarMetadata UP-TO-DATE
+> Task :playback:jellyfin:writeDebugAarMetadata UP-TO-DATE
+> Task :playback:media3:exoplayer:writeDebugAarMetadata UP-TO-DATE
+> Task :playback:media3:session:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :preference:extractDeepLinksDebug UP-TO-DATE
+> Task :preference:processDebugManifest UP-TO-DATE
+> Task :playback:core:extractDeepLinksDebug UP-TO-DATE
+> Task :playback:core:processDebugManifest UP-TO-DATE
+> Task :playback:jellyfin:extractDeepLinksDebug UP-TO-DATE
+> Task :playback:jellyfin:processDebugManifest UP-TO-DATE
+> Task :playback:media3:exoplayer:extractDeepLinksDebug UP-TO-DATE
+> Task :playback:media3:exoplayer:processDebugManifest UP-TO-DATE
+> Task :playback:media3:session:extractDeepLinksDebug UP-TO-DATE
+> Task :playback:media3:session:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :preference:compileDebugLibraryResources UP-TO-DATE
+> Task :playback:core:compileDebugLibraryResources UP-TO-DATE
+> Task :playback:jellyfin:compileDebugLibraryResources UP-TO-DATE
+> Task :playback:media3:exoplayer:compileDebugLibraryResources UP-TO-DATE
+> Task :playback:media3:session:compileDebugLibraryResources UP-TO-DATE
+> Task :preference:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :preference:compileDebugKotlin UP-TO-DATE
+> Task :preference:javaPreCompileDebug UP-TO-DATE
+> Task :preference:compileDebugJavaWithJavac NO-SOURCE
+> Task :preference:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :playback:core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:core:compileDebugKotlin UP-TO-DATE
+> Task :playback:core:javaPreCompileDebug UP-TO-DATE
+> Task :playback:core:compileDebugJavaWithJavac NO-SOURCE
+> Task :playback:core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :playback:jellyfin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:jellyfin:compileDebugKotlin UP-TO-DATE
+> Task :playback:jellyfin:javaPreCompileDebug UP-TO-DATE
+> Task :playback:jellyfin:compileDebugJavaWithJavac NO-SOURCE
+> Task :playback:jellyfin:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :playback:media3:exoplayer:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:media3:exoplayer:compileDebugKotlin UP-TO-DATE
+> Task :playback:media3:exoplayer:javaPreCompileDebug UP-TO-DATE
+> Task :playback:media3:exoplayer:compileDebugJavaWithJavac NO-SOURCE
+> Task :playback:media3:exoplayer:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :playback:media3:session:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:media3:session:compileDebugKotlin UP-TO-DATE
+> Task :playback:media3:session:javaPreCompileDebug UP-TO-DATE
+> Task :playback:media3:session:compileDebugJavaWithJavac NO-SOURCE
+> Task :playback:media3:session:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :preference:mergeDebugShaders UP-TO-DATE
+> Task :preference:compileDebugShaders NO-SOURCE
+> Task :preference:generateDebugAssets UP-TO-DATE
+> Task :preference:mergeDebugAssets UP-TO-DATE
+> Task :playback:core:mergeDebugShaders UP-TO-DATE
+> Task :playback:core:compileDebugShaders NO-SOURCE
+> Task :playback:core:generateDebugAssets UP-TO-DATE
+> Task :playback:core:mergeDebugAssets UP-TO-DATE
+> Task :playback:jellyfin:mergeDebugShaders UP-TO-DATE
+> Task :playback:jellyfin:compileDebugShaders NO-SOURCE
+> Task :playback:jellyfin:generateDebugAssets UP-TO-DATE
+> Task :playback:jellyfin:mergeDebugAssets UP-TO-DATE
+> Task :playback:media3:exoplayer:mergeDebugShaders UP-TO-DATE
+> Task :playback:media3:exoplayer:compileDebugShaders NO-SOURCE
+> Task :playback:media3:exoplayer:generateDebugAssets UP-TO-DATE
+> Task :playback:media3:exoplayer:mergeDebugAssets UP-TO-DATE
+> Task :playback:media3:session:mergeDebugShaders UP-TO-DATE
+> Task :playback:media3:session:compileDebugShaders NO-SOURCE
+> Task :playback:media3:session:generateDebugAssets UP-TO-DATE
+> Task :playback:media3:session:mergeDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:l8DexDesugarLibDebug UP-TO-DATE
+> Task :preference:processDebugJavaRes UP-TO-DATE
+> Task :playback:core:processDebugJavaRes UP-TO-DATE
+> Task :playback:jellyfin:processDebugJavaRes UP-TO-DATE
+> Task :playback:media3:exoplayer:processDebugJavaRes UP-TO-DATE
+> Task :playback:media3:session:processDebugJavaRes UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :playback:jellyfin:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :playback:core:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :playback:media3:exoplayer:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :playback:media3:session:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :preference:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :preference:mergeDebugJniLibFolders UP-TO-DATE
+> Task :preference:mergeDebugNativeLibs NO-SOURCE
+> Task :preference:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :playback:core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :playback:core:mergeDebugNativeLibs NO-SOURCE
+> Task :playback:core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :playback:jellyfin:mergeDebugJniLibFolders UP-TO-DATE
+> Task :playback:jellyfin:mergeDebugNativeLibs NO-SOURCE
+> Task :playback:jellyfin:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :playback:media3:exoplayer:mergeDebugJniLibFolders UP-TO-DATE
+> Task :playback:media3:exoplayer:mergeDebugNativeLibs NO-SOURCE
+> Task :playback:media3:exoplayer:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :playback:media3:session:mergeDebugJniLibFolders UP-TO-DATE
+> Task :playback:media3:session:mergeDebugNativeLibs NO-SOURCE
+> Task :playback:media3:session:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:processDebugResources
+> Task :app:compileDebugKotlin
+w: file:///home/jonathan/Documents/jellyfin-androidtv/app/src/main/java/org/jellyfin/androidtv/ui/startup/fragment/SelectServerFragment.kt:233:53 The corresponding parameter in the supertype 'ListAdapter' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/jonathan/Documents/jellyfin-androidtv/app/src/main/java/org/jellyfin/androidtv/ui/startup/fragment/ServerFragment.kt:218:53 The corresponding parameter in the supertype 'ListAdapter' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/jonathan/Documents/jellyfin-androidtv/app/src/main/java/org/jellyfin/androidtv/util/sdk/SdkPlaybackHelper.kt:17:8 'class Response<T> : Any' is deprecated. Utility class for callbacks used inside Java code. Do not use for new code.
+w: file:///home/jonathan/Documents/jellyfin-androidtv/app/src/main/java/org/jellyfin/androidtv/util/sdk/SdkPlaybackHelper.kt:50:18 'class Response<T> : Any' is deprecated. Utility class for callbacks used inside Java code. Do not use for new code.
+
+> Task :app:compileDebugJavaWithJavac
+Java compiler version 21 has deprecated support for compiling with source/target version 8.
+Try one of the following options:
+    1. [Recommended] Use Java toolchain with a lower language version
+    2. Set a higher source/target version
+    3. Use a lower version of the JDK running the build (if you're not using Java toolchain)
+For more details on how to configure these settings, see https://developer.android.com/build/jdks.
+To suppress this warning, set android.javaCompile.suppressSourceTargetDeprecationWarning=true in gradle.properties.
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:dexBuilderDebug
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:mergeProjectDexDebug
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :app:testDebugUnitTest
+
+[Incubating] Problems report is available at: file:///home/jonathan/Documents/jellyfin-androidtv/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.1.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 32s
+141 actionable tasks: 16 executed, 125 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.1.0/userguide/configuration_cache_enabling.html

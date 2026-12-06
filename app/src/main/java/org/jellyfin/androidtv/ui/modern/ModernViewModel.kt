@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -43,19 +44,35 @@ internal class ModernViewModel(
 	fun sort(value: Boolean) { if (newest == value) return; newest = value; mutableState.value = ModernState(data = mutableState.value.data.copy(items = emptyList(), total = 0)); refresh() }
 	fun season(value: UUID) { season = value; refresh() }
 	fun refresh() = load(false)
+	fun refreshUserData() = load(false, keepRelated = true)
 	fun more() { if (!mutableState.value.loading && mutableState.value.data.items.size < mutableState.value.data.total) load(true) }
 
-	private fun load(more: Boolean) {
+	private fun load(more: Boolean, keepRelated: Boolean = false) {
 		job?.cancel()
+		mutableState.value = mutableState.value.copy(loading = true, failed = false)
 		job = viewModelScope.launch(Dispatchers.IO) {
 			val previous = mutableState.value.data
-			mutableState.value = mutableState.value.copy(loading = true, failed = false)
 			val token = api.accessToken
 			try {
 				if (kind == "search") kotlinx.coroutines.delay(400)
+				if (kind == "home") {
+					val rows = mutableMapOf<Pair<Int, Int>, ModernRow>()
+					var failed = false
+					fun visibleRows() = rows.entries.sortedWith(compareBy({ it.key.first }, { it.key.second }))
+						.map { it.value }.filter { it.items.isNotEmpty() }
+					repository.home().collect { update ->
+						currentCoroutineContext().ensureActive()
+						check(api.accessToken == token) { "Session changed while loading modern home" }
+						failed = failed || update.failed
+						update.row?.let { rows[update.section to update.index] = it }
+						val visible = visibleRows()
+						mutableState.value = ModernState(data = ModernData(rows = visible), loading = true, loaded = true, failed = failed)
+					}
+					mutableState.value = ModernState(data = ModernData(rows = visibleRows()), loaded = true, failed = failed)
+					return@launch
+				}
 				val data = when (kind) {
-					"home" -> repository.home()
-					"detail" -> repository.detail(requireNotNull(id), season)
+					"detail" -> repository.detail(requireNotNull(id), season, previous.items.takeIf { keepRelated && previous.detail?.id == id })
 					else -> repository.browse(kind, id, query, genre, newest,
 						if (more) previous.items.size else 0,
 						if (more) 40 else previous.items.size.coerceAtLeast(40))

@@ -1,0 +1,6 @@
+I/System.out( 4333): FocusRelatedWarning: 
+I/System.out( 4333):    FocusRequester is not initialized. Here are some possible fixes:
+I/System.out( 4333): FocusRelatedWarning: 
+I/System.out( 4333):    FocusRequester is not initialized. Here are some possible fixes:
+I/System.out( 4333): FocusRelatedWarning: 
+I/System.out( 4333):    FocusRequester is not initialized. Here are some possible fixes:

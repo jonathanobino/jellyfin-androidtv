@@ -1,6 +1,13 @@
 package org.jellyfin.androidtv.ui.modern
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import org.jellyfin.androidtv.constant.HomeSectionType
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.sdk.api.client.exception.ApiClientException
@@ -22,7 +29,8 @@ import org.jellyfin.sdk.model.api.MediaType
 import org.jellyfin.sdk.model.api.SortOrder
 import java.util.UUID
 
-internal data class ModernRow(val title: String, val items: List<BaseItemDto>, val libraries: Boolean = false)
+internal data class ModernRow(val title: String, val items: List<BaseItemDto>, val libraries: Boolean = false, val key: String = title)
+internal data class ModernHomeUpdate(val section: Int, val index: Int = 0, val row: ModernRow? = null, val failed: Boolean = false)
 internal data class ModernData(
 	val rows: List<ModernRow> = emptyList(),
 	val items: List<BaseItemDto> = emptyList(),
@@ -42,26 +50,57 @@ internal class ModernRepository(
 	private val users: UserRepository,
 	private val label: (Int) -> String,
 ) {
-	suspend fun home(): ModernData {
-		val libraries = views.views.first().filter { it.collectionType in setOf(CollectionType.MOVIES, CollectionType.TVSHOWS) }
-		val rows = mutableListOf<ModernRow>()
-		for (section in preferences.activeHomesections.distinct()) when (section) {
-			HomeSectionType.CONTINUE_UNIFIED -> rows.add(ModernRow(label(org.jellyfin.androidtv.R.string.home_section_continue_unified), ContinueWatchingRepository(api).load()))
-			HomeSectionType.RESUME -> rows.add(ModernRow(label(org.jellyfin.androidtv.R.string.lbl_continue_watching), api.itemsApi.getResumeItems(
-				mediaTypes = listOf(MediaType.VIDEO), limit = 50, imageTypeLimit = 1, fields = ItemRepository.browseFields,
-			).content.items))
-			HomeSectionType.NEXT_UP -> rows.add(ModernRow(label(org.jellyfin.androidtv.R.string.lbl_next_up), api.tvShowsApi.getNextUp(
-				limit = 50, imageTypeLimit = 1, fields = ItemRepository.browseFields, enableResumable = false,
-			).content.items))
-			HomeSectionType.LIBRARY_BUTTONS, HomeSectionType.LIBRARY_TILES_SMALL -> rows.add(ModernRow(label(org.jellyfin.androidtv.R.string.lbl_my_media), libraries, true))
-			HomeSectionType.LATEST_MEDIA -> for (library in libraries.filterNot { it.id in users.currentUser.value?.configuration?.latestItemsExcludes.orEmpty() }) {
-				rows.add(ModernRow(library.name.orEmpty(), api.userLibraryApi.getLatestMedia(
-					parentId = library.id, limit = 20, imageTypeLimit = 1, fields = ItemRepository.browseFields,
-				).content))
+	fun home() = channelFlow {
+		val sections = preferences.activeHomesections.distinct()
+		supervisorScope {
+			val needsLibraries = sections.any { it in setOf(HomeSectionType.LIBRARY_BUTTONS, HomeSectionType.LIBRARY_TILES_SMALL, HomeSectionType.LATEST_MEDIA) }
+			val libraries = if (needsLibraries) async {
+				views.views.first().filter { it.collectionType in setOf(CollectionType.MOVIES, CollectionType.TVSHOWS) }
+			} else null
+			val latestRequests = Semaphore(3)
+			suspend fun row(section: Int, index: Int = 0, load: suspend () -> ModernRow) {
+				try {
+					send(ModernHomeUpdate(section, index, load().copy(key = "$section:$index")))
+				} catch (error: CancellationException) {
+					throw error
+				} catch (error: Exception) {
+					timber.log.Timber.w(error, "Unable to load modern home row %s:%s", section, index)
+					send(ModernHomeUpdate(section, index, failed = true))
+				}
 			}
-			else -> Unit // Audio, books and Live TV remain available in the classic interface.
+			// Launch Continue first, but retain the user's configured display order.
+			sections.withIndex().sortedBy { if (it.value == HomeSectionType.CONTINUE_UNIFIED) 0 else 1 }.forEach { (position, section) ->
+				launch {
+					if (section == HomeSectionType.LATEST_MEDIA) {
+						try {
+							libraries!!.await().filterNot { it.id in users.currentUser.value?.configuration?.latestItemsExcludes.orEmpty() }.forEachIndexed { index, library ->
+								launch { row(position, index) { latestRequests.withPermit {
+									ModernRow(library.name.orEmpty(), api.userLibraryApi.getLatestMedia(
+										parentId = library.id, limit = 20, imageTypeLimit = 1, fields = ItemRepository.browseFields,
+									).content)
+								} } }
+							}
+						} catch (error: CancellationException) { throw error }
+						catch (error: Exception) {
+							timber.log.Timber.w(error, "Unable to load modern home libraries")
+							send(ModernHomeUpdate(position, failed = true))
+						}
+					} else row(position) {
+						when (section) {
+							HomeSectionType.CONTINUE_UNIFIED -> ModernRow(label(org.jellyfin.androidtv.R.string.home_section_continue_unified), ContinueWatchingRepository(api).load())
+							HomeSectionType.RESUME -> ModernRow(label(org.jellyfin.androidtv.R.string.lbl_continue_watching), api.itemsApi.getResumeItems(
+								mediaTypes = listOf(MediaType.VIDEO), limit = 50, imageTypeLimit = 1, fields = ItemRepository.browseFields,
+							).content.items)
+							HomeSectionType.NEXT_UP -> ModernRow(label(org.jellyfin.androidtv.R.string.lbl_next_up), api.tvShowsApi.getNextUp(
+								limit = 50, imageTypeLimit = 1, fields = ItemRepository.browseFields, enableResumable = false,
+							).content.items)
+							HomeSectionType.LIBRARY_BUTTONS, HomeSectionType.LIBRARY_TILES_SMALL -> ModernRow(label(org.jellyfin.androidtv.R.string.lbl_my_media), libraries!!.await(), true)
+							else -> ModernRow("", emptyList()) // Unsupported sections remain in classic mode.
+						}
+					}
+				}
+			}
 		}
-		return ModernData(rows = rows.filter { it.items.isNotEmpty() })
 	}
 
 	suspend fun browse(kind: String, id: UUID?, query: String, genre: String?, newest: Boolean, start: Int, limit: Int): ModernData {
@@ -89,7 +128,7 @@ internal class ModernRepository(
 		return ModernData(items = response.items, total = response.totalRecordCount ?: response.items.size, genres = genres, title = title)
 	}
 
-	suspend fun detail(id: UUID, season: UUID?): ModernData {
+	suspend fun detail(id: UUID, season: UUID?, related: List<BaseItemDto>? = null): ModernData {
 		val item = api.userLibraryApi.getItem(id).content
 		if (item.type == BaseItemKind.SERIES || item.type == BaseItemKind.SEASON) {
 			val seriesId = if (item.type == BaseItemKind.SERIES) item.id else item.seriesId ?: item.id
@@ -101,11 +140,18 @@ internal class ModernRepository(
 				seriesId = seriesId, seasonId = selectedSeason, isMissing = false,
 				fields = ItemRepository.browseFields, imageTypeLimit = 1,
 			).content.items
-			return ModernData(detail = item, items = episodes, seasons = seasons, playItem = next ?: episodes.firstOrNull(), selectedSeason = selectedSeason)
+			return ModernData(detail = item, items = episodes, seasons = seasons, playItem = selectSeasonPlayItem(episodes, next), selectedSeason = selectedSeason)
 		}
-		val similar = try {
+		val similar = related ?: try {
 			api.libraryApi.getSimilarItems(itemId = item.id, limit = 12, fields = ItemRepository.browseFields).content.items
 		} catch (_: ApiClientException) { emptyList() }
 		return ModernData(detail = item, items = similar, playItem = item)
 	}
 }
+
+/** Playback must always target an episode in the displayed season. */
+internal fun selectSeasonPlayItem(episodes: List<BaseItemDto>, next: BaseItemDto?): BaseItemDto? =
+	episodes.firstOrNull { it.id == next?.id }
+		?: episodes.firstOrNull { (it.userData?.playbackPositionTicks ?: 0L) > 0L }
+		?: episodes.firstOrNull { it.userData?.played != true }
+		?: episodes.firstOrNull()

@@ -1,0 +1,18 @@
+{
+  "apk_sha256": "c503849c0353bd3abc637104a01694d1869e7dea51b4d7cd1f2277bf8c7519b4",
+  "unit_tests": {
+    "tests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "minSdk": 21,
+  "new_dependencies": false,
+  "checks": [
+    "Continue published before libraries complete; library failure isolated",
+    "Cancelled home requests not reported as failed rows",
+    "Next Up outside selected season ignored",
+    "Next Up inside selected season preferred"
+  ],
+  "device_validation": "pending"
+}

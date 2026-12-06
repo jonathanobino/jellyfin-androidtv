@@ -619,6 +619,5 @@
     <string name="modern_search_hint">Enter a title</string>
     <string name="modern_search_results">Results for “%1$s”</string>
     <string name="modern_result_count">%1$d results · Movies and TV shows</string>
-    <string name="modern_browse_hint">↑↓ Browse  ·  OK Open details  ·  Back Home</string>
     <string name="modern_subtitles_available">Subtitles available</string>
 </resources>

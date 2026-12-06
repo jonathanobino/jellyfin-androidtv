@@ -1,0 +1,17 @@
+{
+  "apk_sha256": "83913b6a288c7dd3284ac00e81a50f749ebd10c8f81a70a1c6fa6699acc21aa1",
+  "unit_tests": {
+    "tests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "minSdk": 21,
+  "changes": [
+    "Home rows load independently with isolated failures",
+    "Playback target belongs to selected season",
+    "Reuse related items on resume, user data changes and watched/favorite mutations",
+    "Reset detail row and action focus after returning from player"
+  ],
+  "device_validation": "Installed successfully. Return from player checked on Kingdom of Heaven and on Mission: Impossible with 18.366 seconds playback. Related items retained, row at start, first card focusable. Manual cross-season playback check pending; season policy covered by tests."
+}

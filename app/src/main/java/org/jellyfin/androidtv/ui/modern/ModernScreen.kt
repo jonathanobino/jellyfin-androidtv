@@ -222,8 +222,15 @@ private fun Backdrop(item: BaseItemDto?, enabled: Boolean, detail: Boolean) {
 				AsyncImage(model = request, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.TopEnd)
 				Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
 					0f to Canvas, .22f to Canvas.copy(alpha = .75f), .60f to Canvas.copy(alpha = .1f), 1f to Color.Transparent)))
+				if (detail) {
+					// Fade within the artwork's actual bounds so its bottom edge is fully hidden.
+					Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+						0f to Canvas.copy(alpha = .6f), .18f to Color.Transparent, .32f to Color.Transparent,
+						.48f to Canvas.copy(alpha = .16f), .64f to Canvas.copy(alpha = .48f),
+						.80f to Canvas.copy(alpha = .82f), .94f to Canvas.copy(alpha = .98f), 1f to Canvas)))
+				}
 			}
-			Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+			if (!detail) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
 				0f to Canvas.copy(alpha = .6f), .20f to Color.Transparent, .48f to Canvas.copy(alpha = .08f), 1f to Canvas)))
 		}
 	}
@@ -243,8 +250,11 @@ internal fun ModernScreen(model: ModernViewModel) {
 	var focusedKey by rememberSaveable { mutableStateOf<String?>(null) }
 	val handles = remember { mutableMapOf<String, FocusRequester>() }
 	var initialFocus by remember { mutableStateOf(true) }
+	var detailResumePending by rememberSaveable { mutableStateOf(false) }
+	var screenResumed by remember { mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
 	val columnState = rememberLazyListState()
 	val firstHomeRowState = rememberLazyListState()
+	val detailRowState = rememberLazyListState()
 	val focusScope = rememberCoroutineScope()
 	var detailActionKey by rememberSaveable { mutableStateOf("play") }
 	val gridState = rememberLazyGridState()
@@ -258,13 +268,16 @@ internal fun ModernScreen(model: ModernViewModel) {
 				"home" -> {
 					columnState.scrollToItem(0)
 					firstHomeRowState.scrollToItem(0)
-					state.data.rows.firstOrNull()?.items?.firstOrNull()?.let { "row:0:${it.id}" }
+					state.data.rows.firstOrNull()?.let { row -> row.items.firstOrNull()?.let { "row:${row.key}:${it.id}" } }
 				}
 				"detail" -> if (fromActions && state.data.items.isNotEmpty()) {
 					// Hero is index 0; a season selector, if present, is index 1.
 					val rowIndex = if (state.data.seasons.isNotEmpty()) 2 else 1
 					val rowVisible = columnState.layoutInfo.visibleItemsInfo.any { it.index == rowIndex }
 					if (!rowVisible) columnState.scrollToItem(rowIndex)
+					// The row can retain a horizontal offset after playback or a data refresh.
+					// Compose the first card before requesting its focus.
+					detailRowState.scrollToItem(0)
 					"detail:${state.data.items.first().id}"
 				} else { columnState.scrollToItem(0); "play" }
 				"search" -> "key:A"
@@ -284,7 +297,12 @@ internal fun ModernScreen(model: ModernViewModel) {
 		backgrounds.clearBackgrounds()
 		backgrounds.disable()
 		val observer = LifecycleEventObserver { _, event ->
+			if (event == Lifecycle.Event.ON_PAUSE) {
+				screenResumed = false
+				if (model.kind == "detail") detailResumePending = true
+			}
 			if (event == Lifecycle.Event.ON_RESUME) {
+				screenResumed = true
 				backdrops = preferences[UserPreferences.backdropEnabled]
 				backgrounds.clearBackgrounds()
 				backgrounds.disable()
@@ -292,6 +310,15 @@ internal fun ModernScreen(model: ModernViewModel) {
 		}
 		owner.lifecycle.addObserver(observer)
 		onDispose { owner.lifecycle.removeObserver(observer); backgrounds.clearBackgrounds() }
+	}
+	LaunchedEffect(detailResumePending, screenResumed, state.loaded, state.loading) {
+		if (model.kind == "detail" && detailResumePending && screenResumed && state.loaded && !state.loading) {
+			columnState.scrollToItem(0)
+			detailRowState.scrollToItem(0)
+			repeat(2) { withFrameNanos {} }
+			handles[detailActionKey]?.requestFocus()
+			detailResumePending = false
+		}
 	}
 	LaunchedEffect(state.data) {
 		val all = state.data.rows.filterNot { it.libraries }.flatMap { it.items } + state.data.items
@@ -339,8 +366,8 @@ internal fun ModernScreen(model: ModernViewModel) {
 						Hero(selected, detail = false)
 						LazyColumn(state = columnState, modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
 							contentPadding = PaddingValues(top = 8.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-							itemsIndexed(state.data.rows, key = { index, _ -> "row:$index" }) { index, row ->
-								MediaRow(row.title, row.items, "row:$index", onFocus = { if (!row.libraries) selected = it }, onClick = { openItem(it, row.libraries) }, listState = if (index == 0) firstHomeRowState else null)
+							itemsIndexed(state.data.rows, key = { _, row -> row.key }) { index, row ->
+								MediaRow(row.title, row.items, "row:${row.key}", onFocus = { if (!row.libraries) selected = it }, onClick = { openItem(it, row.libraries) }, listState = if (index == 0) firstHomeRowState else null)
 							}
 							item { Status(state, model::refresh) }
 						}
@@ -355,7 +382,8 @@ internal fun ModernScreen(model: ModernViewModel) {
 								}
 								Hero(state.data.detail, detail = true)
 								Spacer(Modifier.height(24.dp))
-								DetailActions(state.data, state.loading, onRefresh = model::refresh)
+								// Refreshing cached data must not remove focus from the actions.
+								DetailActions(state.data, state.loading && !state.loaded, onRefresh = model::refreshUserData)
 							}
 						}
 						if (state.data.seasons.isNotEmpty()) item {
@@ -367,7 +395,7 @@ internal fun ModernScreen(model: ModernViewModel) {
 							}
 						}
 						if (state.data.items.isNotEmpty()) item {
-							MediaRow(if (state.data.seasons.isNotEmpty()) "" else stringResource(R.string.modern_related), state.data.items, "detail", onFocus = {}, onClick = { openItem(it) }, episodeDetails = state.data.seasons.isNotEmpty(), cardWidth = if (state.data.seasons.isEmpty()) 164 else 195, upKey = if (state.data.seasons.isNotEmpty()) "season" else detailActionKey)
+							MediaRow(if (state.data.seasons.isNotEmpty()) "" else stringResource(R.string.modern_related), state.data.items, "detail", onFocus = {}, onClick = { openItem(it) }, episodeDetails = state.data.seasons.isNotEmpty(), cardWidth = if (state.data.seasons.isEmpty()) 164 else 195, listState = detailRowState, upKey = if (state.data.seasons.isNotEmpty()) "season" else detailActionKey)
 						}
 						val people = state.data.detail?.people.orEmpty()
 						if (people.isNotEmpty()) item {
@@ -415,7 +443,6 @@ internal fun ModernScreen(model: ModernViewModel) {
 								}
 							}
 						}
-						if (!search) Label(stringResource(R.string.modern_browse_hint), 10, Muted, modifier = Modifier.padding(start = 42.dp, bottom = 10.dp))
 					}
 				}
 			}

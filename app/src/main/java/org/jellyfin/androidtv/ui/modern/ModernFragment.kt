@@ -52,7 +52,7 @@ class ModernFragment : Fragment() {
 		super.onViewCreated(view, savedInstanceState)
 		viewLifecycleOwner.lifecycleScope.launch {
 			viewLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-				api.webSocket.subscribe<UserDataChangedMessage>().debounce(350).onEach { model.refresh() }.launchIn(this)
+				api.webSocket.subscribe<UserDataChangedMessage>().debounce(350).onEach { model.refreshUserData() }.launchIn(this)
 				api.webSocket.subscribe<LibraryChangedMessage>().debounce(350).onEach { model.refresh() }.launchIn(this)
 			}
 		}
@@ -60,6 +60,6 @@ class ModernFragment : Fragment() {
 
 	override fun onResume() {
 		super.onResume()
-		if (model.state.value.loaded) model.refresh()
+		if (model.state.value.loaded) model.refreshUserData()
 	}
 }

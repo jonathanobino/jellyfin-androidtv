@@ -1,0 +1,23 @@
+{
+  "apk_sha256": "83913b6a288c7dd3284ac00e81a50f749ebd10c8f81a70a1c6fa6699acc21aa1",
+  "device": "Fire TV Stick Tank, 192.168.1.221",
+  "film": "Le crociate - Kingdom of Heaven",
+  "similar_requests_in_process": 1,
+  "checks": {
+    "same_recommendations_and_order_after_return": true,
+    "row_at_start_after_return": true,
+    "play_focused_after_return": true,
+    "down_focuses_first_card": true,
+    "focus_warnings_in_process": 0
+  },
+  "limitation": "Kingdom of Heaven playback position was 0; a second check used Mission: Impossible with confirmed progress.",
+  "second_film": {
+    "title": "Mission: Impossible - Dead Reckoning Parte uno",
+    "playback_stopped_ticks": 183660000,
+    "playback_seconds": 18.366,
+    "similar_requests_in_process": 1,
+    "same_recommendations_and_order_after_return": true,
+    "row_at_start_after_return": true,
+    "down_focuses_first_card": true
+  }
+}
