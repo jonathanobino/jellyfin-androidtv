@@ -15,6 +15,7 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import org.jellyfin.androidtv.R
+import org.jellyfin.androidtv.ui.modern.ModernFragment
 import org.jellyfin.androidtv.ui.navigation.NavigationAction
 import timber.log.Timber
 import java.util.Stack
@@ -145,7 +146,10 @@ class DestinationFragmentView @JvmOverloads constructor(
 		transaction.apply {
 			// Set options
 			setReorderingAllowed(true)
-			setCustomAnimations(R.anim.fade_in, R.anim.fade_out, R.anim.fade_in, R.anim.fade_out)
+			// A crossfade would draw the incoming loading state over the previous screen.
+			if (fragment !is ModernFragment) {
+				setCustomAnimations(R.anim.fade_in, R.anim.fade_out, R.anim.fade_in, R.anim.fade_out)
+			}
 
 			// Detach current fragment
 			fragmentManager.findFragmentByTag(FRAGMENT_TAG_CONTENT)?.let(::detach)

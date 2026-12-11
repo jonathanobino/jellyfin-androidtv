@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -30,11 +31,13 @@ import org.jellyfin.androidtv.auth.repository.UserRepository
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -58,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -91,12 +95,19 @@ import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ImageType
+import org.jellyfin.sdk.model.api.MediaStreamType
 import org.koin.compose.koinInject
 import java.time.Instant
 
 private val Canvas = Color(0xFF090D14)
 private val Muted = Color(0xFF9AAABD)
 private val Panel = Color(0xFF1C2532)
+private val CardShape = RoundedCornerShape(7.dp)
+private val CardGap = 14.dp
+
+private fun Modifier.cardFrame(focused: Boolean): Modifier =
+	(if (focused) scale(1.025f).border(1.5.dp, Color.White, CardShape) else this).clip(CardShape)
+
 private val LocalHandles = staticCompositionLocalOf { mutableMapOf<String, FocusRequester>() }
 private val LocalFocusKey = staticCompositionLocalOf<(String) -> Unit> { {} }
 private val LocalContentDown = staticCompositionLocalOf<() -> Unit> { {} }
@@ -128,7 +139,7 @@ private fun handle(key: String): FocusRequester {
 }
 
 @Composable
-private fun Action(text: String, key: String, modifier: Modifier = Modifier, active: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+private fun Action(text: String, key: String, modifier: Modifier = Modifier, active: Boolean = false, enabled: Boolean = true, icon: Int? = null, onClick: () -> Unit) {
 	val focused = LocalFocusKey.current
 	val actionsDown = LocalActionsDown.current
 	val cardUp = LocalCardUp.current
@@ -140,7 +151,13 @@ private fun Action(text: String, key: String, modifier: Modifier = Modifier, act
 		colors = ButtonDefaults.colors(containerColor = if (active) Color(0xFF354050) else Panel,
 			contentColor = Color.White, focusedContainerColor = Color(0xFFF3F5FA), focusedContentColor = Canvas, disabledContainerColor = Panel.copy(alpha = .5f), disabledContentColor = Muted),
 		contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-	) { org.jellyfin.androidtv.ui.base.Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+	) {
+		if (icon != null) {
+			Icon(ImageVector.vectorResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
+			Spacer(Modifier.width(6.dp))
+		}
+		org.jellyfin.androidtv.ui.base.Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+	}
 }
 
 internal fun BaseItemDto.modernImage() = itemImages[ImageType.THUMB]
@@ -176,13 +193,12 @@ private fun MediaCard(item: BaseItemDto, key: String, modifier: Modifier = Modif
 		focused = it.isFocused
 		if (focused) { changed(key); onFocus(item) }
 	}.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)) {
-		Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(7.dp))
-			.border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(7.dp))) {
-			Artwork(item, Modifier.fillMaxSize().padding(2.dp).clip(RoundedCornerShape(5.dp)))
+		Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).cardFrame(focused)) {
+			Artwork(item, Modifier.fillMaxSize())
 			val position = item.userData?.playbackPositionTicks ?: 0L
 			val duration = item.runTimeTicks ?: 0L
 			if (position > 0L && duration > position) {
-				Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp).height(2.dp).background(Color(0x667B8898))) {
+				Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp).height(3.dp).clip(CircleShape).background(Color(0x99090D14))) {
 					Box(Modifier.fillMaxWidth(position.toFloat() / duration).fillMaxHeight().background(Color.White))
 				}
 			}
@@ -221,7 +237,9 @@ private fun Backdrop(item: BaseItemDto?, enabled: Boolean, detail: Boolean) {
 			Box(Modifier.align(Alignment.TopEnd).fillMaxWidth(.62f).wrapContentHeight(Alignment.Top, unbounded = true).aspectRatio(16f / 9f)) {
 				AsyncImage(model = request, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.TopEnd)
 				Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
-					0f to Canvas, .22f to Canvas.copy(alpha = .75f), .60f to Canvas.copy(alpha = .1f), 1f to Color.Transparent)))
+					0f to Canvas, .12f to Canvas.copy(alpha = .97f), .26f to Canvas.copy(alpha = .84f),
+					.42f to Canvas.copy(alpha = .54f), .60f to Canvas.copy(alpha = .19f),
+					.78f to Canvas.copy(alpha = .04f), 1f to Color.Transparent)))
 				if (detail) {
 					// Fade within the artwork's actual bounds so its bottom edge is fully hidden.
 					Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
@@ -364,12 +382,17 @@ internal fun ModernScreen(model: ModernViewModel) {
 					"home" -> Column(Modifier.weight(1f).fillMaxWidth()) {
 						// The preview is not a lazy-list item: focus scrolling must never hide it behind the menu.
 						Hero(selected, detail = false)
-						LazyColumn(state = columnState, modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
-							contentPadding = PaddingValues(top = 8.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-							itemsIndexed(state.data.rows, key = { _, row -> row.key }) { index, row ->
-								MediaRow(row.title, row.items, "row:${row.key}", onFocus = { if (!row.libraries) selected = it }, onClick = { openItem(it, row.libraries) }, listState = if (index == 0) firstHomeRowState else null)
+						// Keep the section heading, spacing and focus outline below the fixed preview.
+						val headingInset = with(LocalDensity.current) { ((18 * 1.2).sp.roundToPx() + 19.dp.roundToPx()).toFloat() }
+						val homeScroll = remember(headingInset) { FocusInsetSpec(headingInset, 0f) }
+						CompositionLocalProvider(LocalBringIntoViewSpec provides homeScroll) {
+							LazyColumn(state = columnState, modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
+								contentPadding = PaddingValues(top = 8.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+								itemsIndexed(state.data.rows, key = { _, row -> row.key }) { index, row ->
+									MediaRow(row.title, row.items, "row:${row.key}", onFocus = { if (!row.libraries) selected = it }, onClick = { openItem(it, row.libraries) }, listState = if (index == 0) firstHomeRowState else null)
+								}
+								item { Status(state, model::refresh) }
 							}
-							item { Status(state, model::refresh) }
 						}
 					}
 					"detail" -> if (state.data.detail == null) {
@@ -401,11 +424,11 @@ internal fun ModernScreen(model: ModernViewModel) {
 						if (people.isNotEmpty()) item {
 							Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
 								Label(stringResource(R.string.modern_cast), 18, bold = true, modifier = Modifier.padding(horizontal = 42.dp))
-								LazyRow(contentPadding = PaddingValues(horizontal = 42.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+								CardRow {
 									itemsIndexed(people, key = { index, person -> "$index:${person.id}" }) { _, person ->
 										var focused by remember { mutableStateOf(false) }
-										Column(Modifier.width(164.dp).height(78.dp).border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(7.dp))
-											.onFocusChanged { focused = it.isFocused }.focusable().background(Panel, RoundedCornerShape(7.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+										Column(Modifier.width(164.dp).height(78.dp).cardFrame(focused)
+											.onFocusChanged { focused = it.isFocused }.focusable().background(Panel).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
 											Label(person.name.orEmpty(), 12, bold = true, lines = 2)
 											person.role?.let { Label(it, 10, Muted, lines = 2) }
 										}
@@ -419,8 +442,8 @@ internal fun ModernScreen(model: ModernViewModel) {
 						val search = model.kind == "search"
 						Row(Modifier.padding(start = 42.dp, end = 42.dp, top = 16.dp, bottom = 20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 							Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-								Label(if (search) stringResource(R.string.lbl_search) else state.data.title ?: stringResource(if (model.kind == "series") R.string.lbl_series else R.string.lbl_movies), 28, bold = true)
-								if (!search && state.loaded) Label(stringResource(R.string.modern_library_count, state.data.total), 11, Muted)
+								Label(if (search) stringResource(R.string.lbl_search) else state.data.title ?: stringResource(if (model.kind == "series") R.string.lbl_series else R.string.lbl_movies), if (search) 28 else 32, bold = true)
+								if (!search && state.loaded) Label(stringResource(R.string.modern_library_count, state.data.total), 12, Muted)
 							}
 							if (!search) {
 								val choices = listOf(stringResource(R.string.modern_all)) + state.data.genres
@@ -437,7 +460,7 @@ internal fun ModernScreen(model: ModernViewModel) {
 								}
 								LazyVerticalGrid(columns = GridCells.Fixed(if (search) 2 else 4), state = gridState,
 									modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = if (search) 18.dp else 42.dp, end = 42.dp, top = 4.dp, bottom = 24.dp),
-									horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+									horizontalArrangement = Arrangement.spacedBy(CardGap), verticalArrangement = Arrangement.spacedBy(18.dp)) {
 									gridItemsIndexed(state.data.items, key = { _, item -> item.id.toString() }) { _, item -> MediaCard(item, "grid:${item.id}", Modifier.fillMaxWidth(), onFocus = { selected = it }, onClick = { openItem(item) }) }
 									item(span = { GridItemSpan(maxLineSpan) }) { Status(state, model::refresh) }
 								}
@@ -455,12 +478,12 @@ private fun NavTab(text: String, key: String, active: Boolean, onClick: () -> Un
 	val focusChanged = LocalFocusKey.current
 	val contentDown = LocalContentDown.current
 	Button(onClick = onClick, shape = CircleShape,
-		modifier = Modifier.onPreviewKeyEvent {
+		modifier = Modifier.height(30.dp).onPreviewKeyEvent {
 			if (it.key == Key.DirectionDown && it.type == KeyEventType.KeyDown) { contentDown(); true } else false
 		}.focusRequester(handle(key)).onFocusChanged { if (it.isFocused) focusChanged(key) },
 		colors = ButtonDefaults.colors(containerColor = if (active) Color.White.copy(alpha = .13f) else Color.Transparent,
-			contentColor = if (active) Color.White else Color(0xFFB6BECB), focusedContainerColor = Color.White, focusedContentColor = Canvas),
-		contentPadding = PaddingValues(horizontal = 13.dp, vertical = 7.dp)) {
+			contentColor = if (active) Color.White else Color(0xFFB6BECB), focusedContainerColor = Color(0xFFF0F4FA), focusedContentColor = Canvas),
+		contentPadding = PaddingValues(horizontal = 11.dp, vertical = 4.dp)) {
 		org.jellyfin.androidtv.ui.base.Text(text, fontSize = 13.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
 	}
 }
@@ -516,17 +539,68 @@ private fun Hero(item: BaseItemDto?, detail: Boolean) {
 			val type = stringResource(if (item.type == BaseItemKind.EPISODE || item.type == BaseItemKind.SERIES) R.string.lbl_series else R.string.lbl_movies)
 			BasicText(type.uppercase(), style = TextStyle(color = Muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp))
 		}
-		BasicText(title, modifier = Modifier.fillMaxWidth(.7f), style = TextStyle(color = Color.White, fontFamily = FontFamily.SansSerif,
-			fontSize = (if (longTitle) 36 else 50).sp, lineHeight = (if (longTitle) 40 else 54).sp, fontWeight = FontWeight.Bold,
-			letterSpacing = if (title.length < 14) 1.5.sp else 0.sp), maxLines = if (!detail && !longTitle) 1 else 2, overflow = TextOverflow.Ellipsis)
+		BasicText(title, modifier = Modifier.fillMaxWidth(.7f).heightIn(max = 80.dp),
+			autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = if (longTitle) 36.sp else 50.sp, stepSize = 2.sp),
+			style = TextStyle(color = Color.White, fontFamily = FontFamily.SansSerif,
+			lineHeight = 1.08.em, fontWeight = FontWeight.Bold,
+			letterSpacing = if (title.length < 14) 1.5.sp else 0.sp), maxLines = if (!longTitle) 1 else 2, overflow = TextOverflow.Ellipsis)
 		if (metadata.isNotBlank()) Label(metadata, 12, Muted)
 		if (overview.isNotBlank()) Label(overview, 14, Color(0xFFDCE3EE), lines = if (detail) 2 else if (longTitle) 1 else 2, modifier = Modifier.fillMaxWidth(.64f))
-		if (detail) {
-			val streams = item?.mediaStreams.orEmpty()
-			val media = listOfNotNull(streams.firstOrNull { it.type == org.jellyfin.sdk.model.api.MediaStreamType.VIDEO }?.let { video -> if (video.width != null && video.height != null) getResolutionName(video.width ?: 0, video.height ?: 0, video.isInterlaced) else null }, streams.firstOrNull { it.type == org.jellyfin.sdk.model.api.MediaStreamType.AUDIO }?.let { it.language?.uppercase() ?: it.codec?.uppercase() }, stringResource(R.string.modern_subtitles_available).takeIf { streams.any { it.type == org.jellyfin.sdk.model.api.MediaStreamType.SUBTITLE } }).joinToString(" · ")
-			if (media.isNotBlank()) Label(media, 10, Muted, modifier = Modifier.fillMaxWidth(.8f))
-		}
+		if (detail && item != null) MediaBadges(item)
 		if (!detail && !longTitle && item?.type == BaseItemKind.EPISODE) Label(subtitle(item), 11, Muted, modifier = Modifier.fillMaxWidth(.7f))
+	}
+}
+
+@Composable
+private fun MediaBadges(item: BaseItemDto) {
+	val source = item.mediaSources?.firstOrNull { !it.mediaStreams.isNullOrEmpty() }
+	val streams = source?.mediaStreams ?: item.mediaStreams.orEmpty()
+	if (streams.isEmpty()) return
+	val video = streams.preferredStream(MediaStreamType.VIDEO)
+	val audio = streams.preferredStream(MediaStreamType.AUDIO, source?.defaultAudioStreamIndex)
+	val width = video?.width ?: 0
+	val height = video?.height ?: 0
+	val badges = listOfNotNull(
+		if (video != null && width > 0 && height > 0) getResolutionName(width, height, video.isInterlaced) else null,
+		rangeBadge(video?.videoDoViTitle, video?.videoRangeType),
+		audioBadge(audio?.codec, audio?.profile),
+		audio?.language?.uppercase()?.takeUnless { it.isBlank() || it == "UND" },
+		if (streams.any { it.type == MediaStreamType.SUBTITLE }) stringResource(R.string.modern_subtitles_available) else null,
+	)
+	if (badges.isEmpty()) return
+	Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+		for (badge in badges) {
+			Label(badge, 10, Color(0xFFD4DFEC), bold = true, modifier = Modifier
+				.background(Panel, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 3.dp))
+		}
+	}
+}
+
+// Reserve space around the focused card, shrinking the insets if the viewport is too small.
+@OptIn(ExperimentalFoundationApi::class)
+internal class FocusInsetSpec(private val start: Float, private val end: Float = start) : BringIntoViewSpec {
+	override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+		val total = start + end
+		val scale = if (total > 0f) ((containerSize - size) / total).coerceIn(0f, 1f) else 0f
+		return ModernBringIntoViewSpec.calculateScrollDistance(offset - start * scale, size, containerSize - total * scale)
+	}
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CardRow(
+	modifier: Modifier = Modifier,
+	state: LazyListState = rememberLazyListState(),
+	content: LazyListScope.() -> Unit,
+) {
+	val margin = 42.dp
+	val inset = with(LocalDensity.current) { margin.roundToPx().toFloat() }
+	val scrollSpec = remember(inset) { FocusInsetSpec(inset) }
+	CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
+		LazyRow(
+			state = state, modifier = modifier, contentPadding = PaddingValues(horizontal = margin, vertical = 3.dp),
+			horizontalArrangement = Arrangement.spacedBy(CardGap), content = content,
+		)
 	}
 }
 
@@ -535,7 +609,7 @@ private fun MediaRow(title: String, items: List<BaseItemDto>, key: String, onFoc
 	val rowState = listState ?: rememberLazyListState()
 	Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
 		if (title.isNotBlank()) Label(title, 18, bold = true, modifier = Modifier.padding(horizontal = 42.dp))
-		LazyRow(state = rowState, modifier = Modifier.focusRestorer().focusGroup(), contentPadding = PaddingValues(horizontal = 42.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+		CardRow(Modifier.focusRestorer().focusGroup(), rowState) {
 			itemsIndexed(items, key = { _, item -> item.id.toString() }) { _, item -> MediaCard(item, "$key:${item.id}", Modifier.width(cardWidth.dp), onFocus, onClick = { onClick(item) }, episodeDetails = episodeDetails, upKey = upKey) }
 		}
 	}
@@ -573,10 +647,10 @@ private fun DetailActions(data: ModernData, loading: Boolean, onRefresh: () -> U
 		Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
 			val ticks = target?.userData?.playbackPositionTicks ?: 0L
 			val label = if (ticks > 0L) stringResource(R.string.modern_resume, TimeUtils.formatMillis(ticks / 10_000)) else stringResource(R.string.lbl_play)
-			Action(label, "play", enabled = target != null && !loading) { target?.let { playback.retrieveAndPlay(it.id, false, null, context) } }
+			Action(label, "play", icon = R.drawable.ic_play, enabled = target != null && !loading) { target?.let { playback.retrieveAndPlay(it.id, false, null, context) } }
 			if (ticks > 0L) Action(stringResource(R.string.modern_start_over), "restart", enabled = !loading) { target?.let { playback.retrieveAndPlay(it.id, false, 0L, context) } }
-			Action(stringResource(if (item.userData?.isFavorite == true) R.string.modern_unfavorite else R.string.modern_favorite), "favorite", enabled = !busy && !loading) { mutate(true) }
-			Action(stringResource(if (item.userData?.played == true) R.string.modern_unwatched else R.string.modern_watched), "watched", enabled = !busy && !loading) { mutate(false) }
+			Action(stringResource(if (item.userData?.isFavorite == true) R.string.modern_unfavorite else R.string.modern_favorite), "favorite", icon = R.drawable.ic_heart, enabled = !busy && !loading) { mutate(true) }
+			Action(stringResource(if (item.userData?.played == true) R.string.modern_unwatched else R.string.modern_watched), "watched", icon = if (item.userData?.played == true) R.drawable.ic_unwatch else R.drawable.ic_watch, enabled = !busy && !loading) { mutate(false) }
 		}
 		val position = target?.userData?.playbackPositionTicks ?: 0L
 		val duration = target?.runTimeTicks ?: 0L
@@ -616,7 +690,7 @@ private fun ChoiceMenu(label: String, key: String, choices: List<String>, select
 		}
 	}
 	Box {
-		Action("$label  ▾", key) { expanded = true }
+		Action("$label  ▾", key, Modifier.widthIn(max = 230.dp), active = key == "filter" && selected > 0) { expanded = true }
 		if (expanded) Popup(alignment = Alignment.TopEnd, offset = IntOffset(0, with(LocalDensity.current) { 40.dp.roundToPx() }),
 			onDismissRequest = { dismiss() }, properties = PopupProperties(focusable = true)) {
 			val listState = rememberLazyListState(initialFirstVisibleItemIndex = selected)
@@ -653,7 +727,12 @@ private fun Status(state: ModernState, retry: () -> Unit) {
 	Column(Modifier.padding(horizontal = 42.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
 		when {
 			state.failed -> { Label(stringResource(R.string.modern_error), 14, Muted); Action(stringResource(R.string.modern_retry), "retry", onClick = retry) }
-			state.loading -> Label(stringResource(R.string.modern_loading), 14, Muted)
+			state.loading -> {
+				// Skip the text entirely for fast loads without delaying content or errors.
+				var visible by remember { mutableStateOf(false) }
+				LaunchedEffect(Unit) { delay(300); visible = true }
+				if (visible) Label(stringResource(R.string.modern_loading), 14, Muted)
+			}
 			state.loaded && state.data.rows.isEmpty() && state.data.items.isEmpty() && state.data.detail == null -> Label(stringResource(R.string.modern_empty), 14, Muted)
 		}
 	}
