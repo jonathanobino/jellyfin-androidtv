@@ -30,6 +30,7 @@ import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.SessionRepositoryState
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.databinding.ActivityStartupBinding
+import org.jellyfin.androidtv.integration.plume.PlumeContract
 import org.jellyfin.androidtv.ui.background.AppBackground
 import org.jellyfin.androidtv.ui.browsing.MainActivity
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
@@ -131,6 +132,10 @@ class StartupActivity : FragmentActivity() {
 
 	private suspend fun openNextActivity() {
 		val itemId = when {
+			// Plume deep-link: plume-jellyfin://play/<item UUID>. An invalid or
+			// missing UUID falls through to null here, i.e. the home destination.
+			intent.data?.scheme == PlumeContract.SCHEME -> intent.data?.lastPathSegment
+			// All other VIEW intents keep the historical whole-URI parsing.
 			intent.action == Intent.ACTION_VIEW && intent.data != null -> intent.data.toString()
 			else -> intent.getStringExtra(EXTRA_ITEM_ID)
 		}?.toUUIDOrNull()

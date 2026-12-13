@@ -14,8 +14,10 @@ import org.acra.ACRA
 import org.jellyfin.androidtv.data.eventhandling.SocketHandler
 import org.jellyfin.androidtv.data.repository.NotificationsRepository
 import org.jellyfin.androidtv.integration.LeanbackChannelWorker
+import org.jellyfin.androidtv.integration.plume.PlumeContinueSyncer
 import org.jellyfin.androidtv.telemetry.TelemetryService
 import org.koin.android.ext.android.inject
+import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 @Suppress("unused")
@@ -54,6 +56,16 @@ class JellyfinApplication : Application() {
 
 		// Update WebSockets
 		launch { socketListener.updateSession() }
+
+		// Refresh the Plume launcher feed (custom API 22 provider, separate from
+		// the Leanback worker above which stays untouched for API 26+). Best
+		// effort: a failure here must never break session startup.
+		launch {
+			runCatching {
+				val plumeContinueSyncer by inject<PlumeContinueSyncer>()
+				plumeContinueSyncer.sync()
+			}.onFailure { error -> Timber.w(error, "Failed to sync Plume continue watching on session start") }
+		}
 	}
 
 	override fun attachBaseContext(base: Context?) {

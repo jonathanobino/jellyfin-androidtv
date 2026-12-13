@@ -7,6 +7,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import org.jellyfin.androidtv.data.compat.StreamInfo
 import org.jellyfin.androidtv.data.model.DataRefreshService
+import org.jellyfin.androidtv.integration.plume.PlumeContinueSyncer
 import org.jellyfin.androidtv.ui.playback.PlaybackController
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.playStateApi
@@ -23,6 +24,7 @@ import java.time.Instant
 class ReportingHelper(
 	private val dataRefreshService: DataRefreshService,
 	private val api: ApiClient,
+	private val plumeContinueSyncer: PlumeContinueSyncer,
 ) {
 	fun reportStart(
 		lifecycleOwner: LifecycleOwner,
@@ -103,6 +105,13 @@ class ReportingHelper(
 			runCatching {
 				api.playStateApi.reportPlaybackStopped(info)
 			}.onFailure { error -> Timber.e(error, "Failed to report stopped playback!") }
+
+			// Refresh the Plume launcher feed so the stopped position/progress
+			// shows up without waiting for the next app start. Best-effort:
+			// sync() already swallows its own failures, and this must never
+			// affect playback reporting above.
+			runCatching { plumeContinueSyncer.sync() }
+				.onFailure { error -> Timber.w(error, "Failed to sync Plume continue watching after playback stopped") }
 		}
 
 		// Update dataRefreshService
