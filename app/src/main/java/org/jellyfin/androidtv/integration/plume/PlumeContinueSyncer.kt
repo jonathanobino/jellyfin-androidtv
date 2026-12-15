@@ -7,6 +7,8 @@ import coil3.request.ImageRequest
 import coil3.toBitmap as coilToBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.SessionRepositoryState
@@ -42,7 +44,13 @@ class PlumeContinueSyncer(
 	private val store: PlumeContinueStore,
 	private val imageLoader: ImageLoader,
 ) {
-	suspend fun sync() = withContext(Dispatchers.IO) {
+	// Serializes syncs: the UI session-start trigger and the provider's
+	// session-ready collector can race when this process was spawned by Plume.
+	private val syncMutex = Mutex()
+
+	suspend fun sync() = syncMutex.withLock { syncInternal() }
+
+	private suspend fun syncInternal() = withContext(Dispatchers.IO) {
 		runCatching {
 			// A session restore may still be in flight at process start: skip
 			// without touching the cache instead of mistaking it for a logout.

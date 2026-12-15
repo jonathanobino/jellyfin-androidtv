@@ -10,6 +10,13 @@ import android.os.ParcelFileDescriptor
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.SessionRepositoryState
 import org.jellyfin.androidtv.util.sdk.isUsable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import org.jellyfin.sdk.api.client.ApiClient
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -24,13 +31,18 @@ import java.io.FileNotFoundException
  * `WatchNextPrograms` path (API 26+), which is left untouched.
  *
  * `query()` only reads the private local cache written by [PlumeContinueSyncer]:
- * it never touches the network. When the current session is missing or belongs
- * to another server/user, the cache is cleared and an empty cursor returned.
+ * it never touches the network. When the current session belongs
+ * to another server/user, the cache is cleared and an empty cursor returned;
+ * while a session restore may still be in flight, nothing is served but the
+ * cache is left untouched.
  * `openFile()` only serves artwork files indexed by opaque token in that cache.
  */
 class PlumeContinueProvider : ContentProvider(), KoinComponent {
 	private val sessionRepository by inject<SessionRepository>()
 	private val api by inject<ApiClient>()
+	private val syncer by inject<PlumeContinueSyncer>()
+
+	private val providerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
 	private lateinit var store: PlumeContinueStore
 
@@ -47,6 +59,7 @@ class PlumeContinueProvider : ContentProvider(), KoinComponent {
 
 	override fun onCreate(): Boolean {
 		store = PlumeContinueStore(context ?: return false)
+		watchSessionReady()
 		return true
 	}
 
@@ -120,11 +133,42 @@ class PlumeContinueProvider : ContentProvider(), KoinComponent {
 	override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
 	override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
 
+	/**
+	 * When this process was spawned by Plume's query (no UI launch), the session
+	 * restore finishes asynchronously after early queries have already answered
+	 * empty. As soon as a session is READY: if the cache already belongs to it,
+	 * just notify so Plume re-reads it; otherwise sync (which clears a foreign
+	 * cache, loads fresh data and notifies). Serialized with the UI triggers.
+	 */
+	private fun watchSessionReady() {
+		providerScope.launch {
+			runCatching {
+				combine(sessionRepository.state, sessionRepository.currentSession) { state, session ->
+					if (state == SessionRepositoryState.READY) session else null
+				}.filterNotNull().distinctUntilChangedBy { "${it.serverId}:${it.userId}" }
+					.collect { session ->
+						val key = "${session.serverId}:${session.userId}"
+						if (store.load().sessionKey == key) notifyChanged() else syncer.sync()
+					}
+			}
+		}
+	}
+
+	private fun notifyChanged() {
+		PlumeContract.ENDPOINT_URIS.forEach { uri ->
+			runCatching { context?.contentResolver?.notifyChange(uri, null) }
+		}
+	}
+
 	private fun sessionState(cache: PlumeCacheFile): SessionState = runCatching {
 		val session = sessionRepository.currentSession.value
 		when {
 			sessionRepository.state.value != SessionRepositoryState.READY -> SessionState.UNKNOWN
-			session == null || !api.isUsable -> SessionState.INVALID
+			// No usable session yet: if a cache exists it may belong to the session still
+			// being restored (state defaults to READY with a null session in the startup
+			// race window) — serve nothing, but never wipe it as if logged out.
+			session == null || !api.isUsable ->
+				if (cache.sessionKey != null) SessionState.UNKNOWN else SessionState.INVALID
 			cache.sessionKey != null && cache.sessionKey != "${session.serverId}:${session.userId}" ->
 				SessionState.INVALID
 
