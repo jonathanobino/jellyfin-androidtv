@@ -460,10 +460,6 @@
     <string name="pref_enable_media_management">启用媒体文件管理</string>
     <string name="item_delete_confirm_title">删除</string>
     <string name="item_delete_confirm_message">您确定要从服务器删除此项目吗？此操作无法撤消。</string>
-    <string name="pref_screensaver_inapp_enabled">使用应用内的屏保</string>
-    <string name="pref_screensaver_inapp_enabled_description">在应用开启时显示 Jellyfin 屏保</string>
-    <string name="pref_screensaver_inapp_timeout">在多长时间后开始屏保</string>
-    <string name="pref_screensaver">屏幕保护程序</string>
     <plurals name="minutes">
         <item quantity="other">%1$s 分钟</item>
     </plurals>
@@ -520,13 +516,6 @@
     <string name="unreleased">尚未发布</string>
     <string name="pref_playback_advanced">高级播放偏好</string>
     <string name="lbl_home">首页</string>
-    <string name="pref_screensaver_ageratingmax">最大年龄分级</string>
-    <string name="pref_screensaver_ageratingmax_zero">所有年龄段</string>
-    <string name="pref_screensaver_ageratingmax_entry">直至 %1$d 岁</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">禁用最大值</string>
-    <string name="pref_screensaver_ageratingrequired_title">需要年龄分级</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">仅显示设置了年龄分级的项目</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">显示所有项目</string>
     <string name="all_channels">所有频道</string>
     <string name="app_notification_update_soon">将您的服务器从 %1$s 更新至至少 %2$s，以便在下次更新后继续使用该应用程序。</string>
     <string name="current_queue">当前队列</string>

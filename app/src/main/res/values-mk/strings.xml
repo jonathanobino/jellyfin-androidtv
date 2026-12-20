@@ -180,8 +180,6 @@
 \nВи благодариме за учеството во Jellyfin бета програмата</string>
     <string name="pref_enable_media_management_description">Прикажи опција за менаџирање на содржина додека се пребарува</string>
     <string name="item_delete_confirm_title">Избриши ставка</string>
-    <string name="pref_screensaver">Заштитник на екран</string>
-    <string name="pref_screensaver_inapp_enabled_description">Прикажи го Jellyfin заштитникот на екран додека е отворена апликацијата</string>
     <string name="enable_reactive_homepage">Овозможете реактивна почетна страница</string>
     <string name="not_set">Не е поставено</string>
     <string name="disable_ui_mode_warning">Оневозможи предупредување за тип на уред</string>
@@ -228,7 +226,6 @@
     <string name="pref_crash_reports">Испрати пријави за грешки на сервер</string>
     <string name="item_deleted">%1$s избришано</string>
     <string name="pref_enable_media_management">Овозможи менаџирање на содржина</string>
-    <string name="pref_screensaver_inapp_enabled">Користи заштитник на екран во апликација</string>
     <plurals name="hours">
         <item quantity="one">%1$s час</item>
         <item quantity="other">%1$s часови</item>
@@ -482,7 +479,6 @@
         <item quantity="one">%1$s запис</item>
         <item quantity="other">%1$s записи</item>
     </plurals>
-    <string name="pref_screensaver_inapp_timeout">Вклучи го заштитникот на екран после</string>
     <plurals name="episodes">
         <item quantity="one">%1$s епизода</item>
         <item quantity="other">%1$s епизоди</item>

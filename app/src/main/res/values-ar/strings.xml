@@ -458,10 +458,6 @@
     <string name="item_deletion_failed">تعذر حذف %1$s</string>
     <string name="item_delete_confirm_title">احذف العنصر</string>
     <string name="item_delete_confirm_message">هل أنت متأكد من رغبتك على حذف هذا العنصر من الخادم؟ لا يمكن التراجع عن هذا القرار.</string>
-    <string name="pref_screensaver">شاشة التوقف</string>
-    <string name="pref_screensaver_inapp_enabled">استخدم شاشة التوقف التابعة للتطبيق</string>
-    <string name="pref_screensaver_inapp_enabled_description">استخدم شاشة توقف تابعة لـ Jellyfin عندما يكون التطبيق مفتوحا</string>
-    <string name="pref_screensaver_inapp_timeout">شغل شاشة التوقف بعد</string>
     <plurals name="seconds">
         <item quantity="zero">%1$s ثواني</item>
         <item quantity="one">ثانية(%1$s) واحدة</item>
@@ -515,7 +511,6 @@
     <string name="photo_albums">ألبومات الصور</string>
     <string name="photos">الصور</string>
     <string name="all_channels">جميع القنوات</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">يتم عرض جميع العناصر</string>
     <string name="lbl_runtime">مدة العرض</string>
     <string name="app_notification_update_soon">حدّث الخادم من %1$s إلى %2$s على الأقل لتستمر بإستخدام التطبيق بعد التحديث القادم.</string>
     <string name="pref_external_player">إستخدم مشغّل خارجي</string>
@@ -535,11 +530,5 @@
     <string name="pref_playback_advanced">إعدادات التشغيل المتقدمة</string>
     <string name="clear_image_cache_content">المستخدم: %1$s</string>
     <string name="clear_image_cache">إخلاء ذاكرة الصور المؤقتة</string>
-    <string name="pref_screensaver_ageratingmax">التصنيف العمري</string>
-    <string name="pref_screensaver_ageratingmax_zero">جميع الأعمار</string>
-    <string name="pref_screensaver_ageratingmax_entry">إلى عمر %1$d</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">إلغاء حدّ التصنيف العمري</string>
-    <string name="pref_screensaver_ageratingrequired_title">يتطلب تصنيف عمري</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">يتم عرض العناصر ذات تصنيف عمري فقط</string>
     <string name="continue_listening">تابع الاستماع</string>
 </resources>

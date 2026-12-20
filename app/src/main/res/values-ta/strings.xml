@@ -452,8 +452,6 @@
     <string name="pref_crash_report_logs_disabled">செயலிழப்பு அறிக்கைகளில் பதிவுகள் சேர்க்கப்படாது</string>
     <string name="lbl_latest_in">%1$s சமீபத்தில் சேர்க்கப்பட்டது</string>
     <string name="because_you_watched">நீங்கள் %1$sஐப் பார்த்ததால்</string>
-    <string name="pref_screensaver">ஸ்கிரீன்சேவர்</string>
-    <string name="pref_screensaver_inapp_enabled_description">பயன்பாடு திறந்திருக்கும் போது ஜெல்லிஃபின் ஸ்கிரீன்சேவரைக் காட்டு</string>
     <plurals name="episodes">
         <item quantity="one">%1$s அத்தியாயம்</item>
         <item quantity="other">%1$s அத்தியாயங்கள்</item>
@@ -464,7 +462,6 @@
         <item quantity="other">%1$s டிராக்குகள்</item>
     </plurals>
     <string name="server_setup_incomplete">இந்த சேவையகத்தின் அமைவு முடிக்கப்படவில்லை. உள்நுழைவதற்கு முன் அமைவை முடிக்க இணைய உலாவியில் ஜெல்லிஃபினைத் திறக்கவும்.</string>
-    <string name="pref_screensaver_inapp_timeout">பிறகு ஸ்கிரீன்சேவரைத் தொடங்கவும்</string>
     <string name="enable_reactive_homepage">எதிர்வினை முகப்புப்பக்கத்தை இயக்கவும்</string>
     <string name="not_set">அமைக்கப்படவில்லை</string>
     <string name="lbl_album_artists">ஆல்பம் கலைஞர்கள்</string>
@@ -475,7 +472,6 @@
     <string name="item_deletion_failed">%1$sஐ நீக்க முடியவில்லை</string>
     <string name="pref_enable_media_management_description">உலாவும்போது மீடியாவை நிர்வகிப்பதற்கான விருப்பத்தைக் காட்டு</string>
     <string name="item_delete_confirm_title">உருப்படியை நீக்கு</string>
-    <string name="pref_screensaver_inapp_enabled">பயன்பாட்டில் உள்ள ஸ்கிரீன்சேவரைப் பயன்படுத்தவும்</string>
     <plurals name="minutes">
         <item quantity="one">%1$s நிமிடம்</item>
         <item quantity="other">%1$s நிமிடங்கள்</item>
@@ -528,14 +524,7 @@
     <string name="random">சீரற்ற</string>
     <string name="pref_playback_advanced">மேம்பட்ட பின்னணி விருப்பத்தேர்வுகள்</string>
     <string name="lbl_home">முகப்பு</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">வயது மதிப்பீட்டைக் கொண்ட உருப்படிகளை மட்டுமே காட்டுகிறது</string>
     <string name="unreleased">இன்னும் வெளியாகவில்லை</string>
-    <string name="pref_screensaver_ageratingmax">அதிகபட்ச வயது மதிப்பீடு</string>
-    <string name="pref_screensaver_ageratingmax_zero">அனைத்து வயதினரும்</string>
-    <string name="pref_screensaver_ageratingmax_entry">%1$d வயது வரை</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">அதிகபட்சமாக முடக்கு</string>
-    <string name="pref_screensaver_ageratingrequired_title">வயது மதிப்பீடு தேவை</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">அனைத்தையும் காட்டுகிறது</string>
     <string name="pref_subtitles_bold">தடித்த உரை</string>
     <string name="segment_type_unknown">தெரியாத பிரிவுகள்</string>
     <string name="rewind">பின்னோக்கிச் செல்</string>

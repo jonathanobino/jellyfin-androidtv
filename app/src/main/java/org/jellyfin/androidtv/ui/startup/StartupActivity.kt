@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
-import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.add
 import androidx.fragment.app.commit
@@ -31,7 +30,6 @@ import org.jellyfin.androidtv.auth.repository.SessionRepositoryState
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.databinding.ActivityStartupBinding
 import org.jellyfin.androidtv.integration.plume.PlumeContract
-import org.jellyfin.androidtv.ui.background.AppBackground
 import org.jellyfin.androidtv.ui.browsing.MainActivity
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
 import org.jellyfin.androidtv.ui.navigation.Destinations
@@ -39,7 +37,6 @@ import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.playback.MediaManager
 import org.jellyfin.androidtv.ui.startup.fragment.SelectServerFragment
 import org.jellyfin.androidtv.ui.startup.fragment.ServerFragment
-import org.jellyfin.androidtv.ui.startup.fragment.SplashFragment
 import org.jellyfin.androidtv.ui.startup.fragment.StartupToolbarFragment
 import org.jellyfin.androidtv.util.applyTheme
 import org.jellyfin.sdk.api.client.ApiClient
@@ -54,7 +51,6 @@ class StartupActivity : FragmentActivity() {
 	companion object {
 		const val EXTRA_ITEM_ID = "ItemId"
 		const val EXTRA_ITEM_IS_USER_VIEW = "ItemIsUserView"
-		const val EXTRA_HIDE_SPLASH = "HideSplash"
 	}
 
 	private val startupViewModel: StartupViewModel by viewModel()
@@ -87,11 +83,7 @@ class StartupActivity : FragmentActivity() {
 		super.onCreate(savedInstanceState)
 
 		binding = ActivityStartupBinding.inflate(layoutInflater)
-		binding.background.setContent { AppBackground() }
-		binding.screensaver.isVisible = false
 		setContentView(binding.root)
-
-		if (!intent.getBooleanExtra(EXTRA_HIDE_SPLASH, false)) showSplash()
 
 		// Ensure basic permissions
 		networkPermissionsRequester.launch(arrayOf(Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE))
@@ -111,8 +103,6 @@ class StartupActivity : FragmentActivity() {
 		.onEach { session ->
 			if (session != null) {
 				Timber.i("Found a session in the session repository, waiting for the currentUser in the application class.")
-
-				showSplash()
 
 				val currentUser = userRepository.currentUser.first { it != null }
 				Timber.i("CurrentUser changed to ${currentUser?.id} while waiting for startup.")
@@ -175,16 +165,6 @@ class StartupActivity : FragmentActivity() {
 		Timber.i("Opening next activity $intent")
 		startActivity(intent)
 		finishAfterTransition()
-	}
-
-	// Fragment switching
-	private fun showSplash() {
-		// Prevent progress bar flashing
-		if (supportFragmentManager.findFragmentById(R.id.content_view) is SplashFragment) return
-
-		supportFragmentManager.commit {
-			replace<SplashFragment>(R.id.content_view)
-		}
 	}
 
 	private fun showServer(id: UUID) = supportFragmentManager.commit {

@@ -470,7 +470,6 @@
         <item quantity="one">%1$s spor</item>
         <item quantity="other">%1$s spor</item>
     </plurals>
-    <string name="pref_screensaver">Pauseskærm</string>
     <plurals name="seconds">
         <item quantity="one">%1$s sekund</item>
         <item quantity="other">%1$s sekunder</item>
@@ -483,10 +482,7 @@
         <item quantity="one">%1$s episode</item>
         <item quantity="other">%1$s episoder</item>
     </plurals>
-    <string name="pref_screensaver_inapp_timeout">Start pauseskærm efter</string>
-    <string name="pref_screensaver_inapp_enabled_description">Vis Jellyfin-pauseskærmen, mens appen er åben</string>
     <string name="not_set">Ikke indstillet</string>
-    <string name="pref_screensaver_inapp_enabled">Brug pauseskærm i appen</string>
     <string name="lbl_album_artists">Album kunstnere</string>
     <string name="disable_ui_mode_warning">Deaktiver enhed type advarsel</string>
     <string name="because_you_watched">Fordi du så %1$s</string>
@@ -503,9 +499,6 @@
     </plurals>
     <string name="lbl_runtime">Spilletid</string>
     <string name="person_birthday_and_age">Født %1$s (%2$d)</string>
-    <string name="pref_screensaver_ageratingrequired_title">Kræv aldersgrænse</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Viser kun emner med en aldersgrænse sat</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Viser alle emner</string>
     <string name="all_channels">Alle kanaler</string>
     <string name="current_queue">Aktuel kø</string>
     <plurals name="tv_series">
@@ -522,9 +515,6 @@
     </plurals>
     <string name="clear_image_cache_content">Brugt: %1$s</string>
     <string name="clear_image_cache">Ryd billedcache</string>
-    <string name="pref_screensaver_ageratingmax_zero">Alle aldre</string>
-    <string name="pref_screensaver_ageratingmax_entry">Op til %1$d år</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Deaktiver maksimum</string>
     <string name="indicator_subtitles">CC</string>
     <string name="dolby_atmos">Dolby Atmos</string>
     <string name="ac3">DD</string>
@@ -539,7 +529,6 @@
     <string name="dolby_vision">Dolby Vision</string>
     <string name="dts_x">DTS:X</string>
     <string name="dts_hd">DTS:HD</string>
-    <string name="pref_screensaver_ageratingmax">Maksimal aldersgrænse</string>
     <string name="prefer_exoplayer_ffmpeg_content">Brug FFmpeg til at afkode lyd, selvom at platformens kodeks er tilgængelige.</string>
     <string name="segment_type_commercial">Reklamer</string>
     <string name="lbl_subtitle_text_color">Farve på undertekster</string>

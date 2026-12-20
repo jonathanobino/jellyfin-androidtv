@@ -457,10 +457,6 @@
     <string name="pref_enable_media_management">Omogoči upravljanje predstavnosti</string>
     <string name="episode_name_special">posebna</string>
     <string name="pref_enable_media_management_description">Pokaži možnost za upravljanje predstavnosti med brskanjem</string>
-    <string name="pref_screensaver">Ohranjevalnik zaslona</string>
-    <string name="pref_screensaver_inapp_enabled">Uporabite ohranjevalnik zaslona v aplikaciji</string>
-    <string name="pref_screensaver_inapp_enabled_description">Pokaži Jellyfinov ohranjevalnik zaslona, ko je aplikacija odprta</string>
-    <string name="pref_screensaver_inapp_timeout">Zaženi ohranjevalnik zaslona po</string>
     <plurals name="tracks">
         <item quantity="one">%1$s sled</item>
         <item quantity="two">%1$s sledi</item>
@@ -528,14 +524,10 @@
     <string name="dolby_vision">Dolby Vision</string>
     <string name="dolby_atmos">Dolby Atmos</string>
     <string name="lbl_home">Domov</string>
-    <string name="pref_screensaver_ageratingmax">Najvišja starostna ocena</string>
     <string name="clear_image_cache">Izbriši predpomnilnik slik</string>
     <string name="clear_image_cache_content">Uporabljen:%1$s</string>
     <string name="unreleased">Ni še izdano</string>
     <string name="pref_playback_advanced">Napredne nastavitve predvajanja</string>
-    <string name="pref_screensaver_ageratingmax_entry">Do leta %1$d</string>
-    <string name="pref_screensaver_ageratingmax_zero">Vsa leta</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Prikaz vseh elementov</string>
     <string name="all_channels">Vsi kanali</string>
     <string name="app_notification_update_soon">Posodobite strežnik z %1$s na vsaj %2$s, če želite aplikacijo uporabljati tudi po naslednji posodobitvi.</string>
     <string name="video_start_delay">Zakasnitev začetka videa</string>
@@ -582,9 +574,6 @@
         <item quantity="few">%1$s TV oddaje</item>
         <item quantity="other">%1$s TV oddaj</item>
     </plurals>
-    <string name="pref_screensaver_ageratingmax_unlimited">Onemogoči maksimum</string>
-    <string name="pref_screensaver_ageratingrequired_title">Zahtevaj starostno oceno</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Prikazujem samo elemente z nastavljeno starostno oceno</string>
     <string name="lbl_runtime">Čas Izvajanja</string>
     <string name="fast_forward">Hitro naprej</string>
     <string name="pref_subtitles_bold">Krepko besedilo</string>

@@ -452,8 +452,6 @@
     <string name="pref_enable_media_management_description">Arată opțiunile pentru a administra media în timp ce navigați</string>
     <string name="item_delete_confirm_title">Șterge elementul</string>
     <string name="item_delete_confirm_message">Sunteți sigur că doriți să ștergeți acest element de pe server\? Această acțiune nu poate fi anulată.</string>
-    <string name="pref_screensaver">Screensaver</string>
-    <string name="pref_screensaver_inapp_enabled_description">Arată screensaver-ul Jellyfin când se deschide aplicația</string>
     <plurals name="seconds">
         <item quantity="one">O secundă</item>
         <item quantity="few">%1$s secunde</item>
@@ -475,7 +473,6 @@
     <string name="live_tv_preferences">Opțiuni TV în direct</string>
     <string name="lbl_shuffle_queue">Comutați amestecarea</string>
     <string name="pref_crash_report_logs_disabled">Jurnalele nu vor fi incluse în raporturi</string>
-    <string name="pref_screensaver_inapp_timeout">Pornește screensaver-ul după</string>
     <plurals name="hours">
         <item quantity="one">O oră</item>
         <item quantity="few">%1$s ore</item>
@@ -484,7 +481,6 @@
     <string name="image_size_xlarge">Extra-Mare</string>
     <string name="lbl_subtitle_delay">Întârzierea subtitrării</string>
     <string name="home_section_resume_book">Continuați să citiți</string>
-    <string name="pref_screensaver_inapp_enabled">Folosește screensaver-ul din aplicație</string>
     <plurals name="minutes">
         <item quantity="one">Un minut</item>
         <item quantity="few">%1$s minute</item>
@@ -514,17 +510,10 @@
     <string name="person_birthday_and_age">Născut %1$s (%2$d)</string>
     <string name="clear_image_cache_content">Folosit: %1$s</string>
     <string name="clear_image_cache">Golește cache imagini</string>
-    <string name="pref_screensaver_ageratingmax_zero">Toate vârstele</string>
-    <string name="pref_screensaver_ageratingmax">Ratingul maxim de vârstă</string>
-    <string name="pref_screensaver_ageratingmax_entry">Pâna la %1$d ani</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Dezactivează limita de vârstă</string>
     <string name="all_channels">Toate canalele</string>
     <string name="continue_listening">Continuă să asculți</string>
-    <string name="pref_screensaver_ageratingrequired_title">Solicită rating de vârstă</string>
     <string name="app_notification_update_soon">Actualizează serverul de la %1$s la cel puțin %2$s pentru a continua să folosești aplicația după următoarea actualizare.</string>
     <string name="current_queue">Coada curentă</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Se afișează doar elementele cu rating de vârstă</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Se afișează toate elementele</string>
     <string name="past_week">Ultima săptămână</string>
     <string name="scheduled_in_next_24_hours">Programat în următoarele 24 de ore</string>
     <string name="past_24_hours">Ultimele 24 ore</string>

@@ -460,7 +460,6 @@
     <string name="color_green">Зелений</string>
     <string name="color_red">Червоний</string>
     <string name="color_cyan">Блакитний</string>
-    <string name="pref_screensaver">Заставка</string>
     <plurals name="seconds">
         <item quantity="one">%1$s секунда</item>
         <item quantity="few">%1$s секунди</item>
@@ -474,9 +473,6 @@
         <item quantity="other">%1$s хвилин</item>
     </plurals>
     <string name="lbl_latest_in">Нещодавно додано у %1$s</string>
-    <string name="pref_screensaver_inapp_enabled">Використовувати вбудовану заставку</string>
-    <string name="pref_screensaver_inapp_enabled_description">Відображає заставку Jellyfin, коли додаток певний час простоює</string>
-    <string name="pref_screensaver_inapp_timeout">Запустити заставку через</string>
     <plurals name="hours">
         <item quantity="one">%1$s година</item>
         <item quantity="few">%1$s години</item>
@@ -550,13 +546,6 @@
     <string name="unreleased">Ще не випущено</string>
     <string name="pref_playback_advanced">Розширені налаштування відтворення</string>
     <string name="lbl_home">Головна</string>
-    <string name="pref_screensaver_ageratingmax">Максимальний віковий рейтинг</string>
-    <string name="pref_screensaver_ageratingmax_zero">Будь-який вік</string>
-    <string name="pref_screensaver_ageratingrequired_title">Вимагати віковий рейтинг</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Відображаються лише елементи з встановленим віковим рейтингом</string>
-    <string name="pref_screensaver_ageratingmax_entry">До віку %1$d</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Вимкнути максимум</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Показати всі елементи</string>
     <string name="all_channels">Всі канали</string>
     <string name="app_notification_update_soon">Оновіть ваш сервер з %1$s до принаймні %2$s, щоб продовжити використання програми після наступного оновлення.</string>
     <string name="current_queue">Поточна черга</string>

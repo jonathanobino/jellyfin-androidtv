@@ -438,7 +438,6 @@
     <string name="action_login">Masuk</string>
     <string name="input_username">Nama Pengguna</string>
     <string name="login_other_options">Opsi lain:</string>
-    <string name="pref_screensaver_inapp_enabled">Gunakan screensaver bawaan</string>
     <string name="dca">DTS</string>
     <string name="random">Acak</string>
     <string name="all_channels">Semua saluran</string>
@@ -465,7 +464,6 @@
     <string name="segment_action_nothing">Diam saja</string>
     <string name="color_green">Hijau</string>
     <string name="pref_crash_reports_disabled">Laporan kerusakan tidak akan dikirim</string>
-    <string name="pref_screensaver_inapp_timeout">Mulai screensaver setelah</string>
     <string name="dolby_vision">Dolby Vision</string>
     <string name="past_24_hours">24 jam lalu</string>
     <plurals name="hours">
@@ -491,10 +489,7 @@
     <string name="item_delete_confirm_title">Hapus Item</string>
     <string name="enable_reactive_homepage">Aktifkan beranda reaktif</string>
     <string name="lbl_album_artists">Album Artis</string>
-    <string name="pref_screensaver_inapp_enabled_description">Tampilkan screensaver Jellyfin ketika aplikasi dibuka</string>
     <string name="not_set">Belum Diatur</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Nonaktifkan maksimum</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Menunjukkan seluruh item</string>
     <plurals name="seconds">
         <item quantity="other">%1$s detik</item>
     </plurals>
@@ -504,7 +499,6 @@
     <plurals name="movies">
         <item quantity="other">%1$s film</item>
     </plurals>
-    <string name="pref_screensaver_ageratingmax_zero">Semua Umur</string>
     <string name="server_issue_outdated_version">Server memakai versi %1$s yang tidak lagi didukung. Mohon perbarui ke %2$s atau lebih baru</string>
     <string name="pref_video">Video</string>
     <string name="input_password">Sandi</string>
@@ -513,7 +507,6 @@
     <string name="server_unsupported_notification">Server ini menggunakan Jellyfin versi %1$s yang tidak didukung. Mohon perbarui Jellyfin ke %2$s atau lebih baru untuk melanjutkan penggunaan.</string>
     <string name="pref_telemetry_category">Laporan kerusakan</string>
     <string name="item_deleted">%1$s telah dihapus</string>
-    <string name="pref_screensaver">Screen saver</string>
     <string name="login_quickconnect_step_3">3. Masukkan kode berikut:</string>
     <string name="login_connect_to">Menghubungkan ke %1$s</string>
     <string name="pref_libraries_description">Ubah bagaimana pustaka ditampilkan</string>

@@ -68,7 +68,7 @@ public class VideoManager {
     private DynamicsProcessing mDynamicsProcessing;
     private Limiter mLimiter;
     private PlaybackControllerNotifiable mPlaybackControllerNotifiable;
-    private PlaybackOverlayFragmentHelper _helper;
+    private CustomPlaybackOverlayFragment mFragment;
     public ExoPlayer mExoPlayer;
     private PlayerView mExoPlayerView;
     private Handler mHandler = new Handler();
@@ -82,9 +82,9 @@ public class VideoManager {
     private final UserPreferences userPreferences = KoinJavaComponent.get(UserPreferences.class);
     private final HttpDataSource.Factory exoPlayerHttpDataSourceFactory = KoinJavaComponent.get(HttpDataSource.Factory.class);
 
-    public VideoManager(@NonNull Activity activity, @NonNull View view, @NonNull PlaybackOverlayFragmentHelper helper) {
+    public VideoManager(@NonNull Activity activity, @NonNull View view, @NonNull CustomPlaybackOverlayFragment fragment) {
         mActivity = activity;
-        _helper = helper;
+        mFragment = fragment;
         nightModeEnabled = userPreferences.get(UserPreferences.Companion.getAudioNightMode());
 
         mExoPlayer = configureExoplayerBuilder(activity).build();
@@ -132,10 +132,8 @@ public class VideoManager {
                 if (isPlaying) {
                     if (mPlaybackControllerNotifiable != null) mPlaybackControllerNotifiable.onPrepared();
                     startProgressLoop();
-                    _helper.setScreensaverLock(true);
                 } else {
                     stopProgressLoop();
-                    _helper.setScreensaverLock(false);
                 }
             }
 
@@ -289,7 +287,7 @@ public class VideoManager {
     public void start() {
         if (mExoPlayer == null) {
             Timber.e("mExoPlayer should not be null!!");
-            _helper.getFragment().closePlayer();
+            mFragment.closePlayer();
             return;
         }
         mExoPlayer.setPlayWhenReady(true);
@@ -564,7 +562,6 @@ public class VideoManager {
     }
 
     private void releasePlayer() {
-        _helper.setScreensaverLock(false);
         if (mExoPlayer != null) {
             mExoPlayerView.setPlayer(null);
             mExoPlayer.release();

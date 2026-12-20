@@ -459,7 +459,6 @@
         <item quantity="other">%1$s λεπτά</item>
     </plurals>
     <string name="lbl_album_artists">Καλλιτέχνες άλμπουμ</string>
-    <string name="pref_screensaver_inapp_enabled_description">Προβολή της προφύλαξης οθόνης του Jellyfin όσο η εφαρμογή είναι ανοιχτή</string>
     <plurals name="hours">
         <item quantity="one">%1$s ώρα</item>
         <item quantity="other">%1$s ώρες</item>
@@ -467,12 +466,10 @@
     <string name="not_set">Δεν έχει οριστεί</string>
     <string name="item_deleted">%1$s διαγράφηκε</string>
     <string name="item_delete_confirm_title">Διαγραφή</string>
-    <string name="pref_screensaver_inapp_enabled">Χρήση προφύλαξης οθόνης της εφαρμογής</string>
     <plurals name="episodes">
         <item quantity="one">%1$s επεισόδιο</item>
         <item quantity="other">%1$s επεισόδια</item>
     </plurals>
-    <string name="pref_screensaver_inapp_timeout">Έναρξη προφύλαξης οθόνης μετά από</string>
     <plurals name="tracks">
         <item quantity="one">%1$s κομμάτι</item>
         <item quantity="other">%1$s κομμάτια</item>
@@ -481,7 +478,6 @@
     <string name="pref_enable_media_management">Ενεργοποίηση διαχείρησης πολυμέσων</string>
     <string name="pref_enable_media_management_description">Προβολή επιλογής για την διαχείρηση πολυμέσων κατά την πλοήγηση</string>
     <string name="item_delete_confirm_message">Είστε σίγουροι πως θέλετε να διαγράψετε το αρχείο από τον διακομιστή; Η πράξη αυτή δεν γίνεται να αναιρεθεί.</string>
-    <string name="pref_screensaver">Προφύλαξη οθόνης</string>
     <string name="enable_reactive_homepage">Ενεργοποίηση προσαρμοστικής αρχικής σελίδας</string>
     <plurals name="seconds">
         <item quantity="one">%1$s δευτερόλεπτο</item>
@@ -514,21 +510,14 @@
     <string name="past_24_hours">Τελευταίες 24 ώρες</string>
     <string name="dolby_atmos">Dolby Atmos</string>
     <string name="dts_hd">DTS:HD</string>
-    <string name="pref_screensaver_ageratingmax">Μέγιστη ηλικία καταλληλότητας</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Εμφάνιση μόνο αντικειμένων με καθορισμένη ηλικία καταλληλότητας</string>
-    <string name="pref_screensaver_ageratingrequired_title">Απαιτείται ηλικία καταλληλότητας</string>
     <string name="app_notification_update_soon">Ενημερώστε τον διακομιστή σας από %1$s σε τουλάχιστον %2$s για να συνεχίσετε να χρησιμοποιείτε την εφαρμογή μετά την επόμενη ενημέρωση.</string>
     <string name="current_queue">Τρέχουσα ουρά</string>
     <string name="prefer_exoplayer_ffmpeg">Προτίμηση FFmpeg για αναπαραγωγή ήχου</string>
     <string name="indicator_subtitles">CC</string>
     <string name="dts_x">DTS:X</string>
     <string name="dca">DTS</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Απενεργοποίηση μέγιστου ορίου</string>
-    <string name="pref_screensaver_ageratingmax_entry">Μέχρι την ηλικία των %1$d ετών</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Εμφάνιση όλων των αντικειμένων</string>
     <string name="past_week">Τελευταία εβδομάδα</string>
     <string name="scheduled_in_next_24_hours">Προγραμματισμένο για τις επόμενες 24 ώρες</string>
-    <string name="pref_screensaver_ageratingmax_zero">Ολες οι ηλικίες</string>
     <string name="runtime_hours_minutes">%1$dω %2$dλ</string>
     <string name="runtime_minutes">%1$dλ</string>
     <string name="prefer_exoplayer_ffmpeg_content">Χρησιμοποίησε FFmpeg για την αποκωδικοποίησή του ήχου, ακόμα και αν οι κωδικοποιητές δεν είναι διαθέσιμοι.</string>

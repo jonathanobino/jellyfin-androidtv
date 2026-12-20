@@ -461,7 +461,6 @@
     <string name="pref_crash_reports">Шаљи серверу извештаје о грешкама</string>
     <string name="pref_crash_report_logs_enabled">Дневници ће бити укључени у извештаје о грешкама</string>
     <string name="pref_video">Видео</string>
-    <string name="pref_screensaver_ageratingrequired_title">Тражи ограничење узраста</string>
     <string name="person_birthday_and_age">Рођен(а) %1$s (%2$d)</string>
     <string name="dts_x">DTS:X</string>
     <string name="pref_telemetry_category">Извештај о грешкама</string>
@@ -470,7 +469,6 @@
     <string name="clear_image_cache">Очисти кеширање слике</string>
     <string name="rewind">Премотај</string>
     <string name="pref_playback_advanced">Напредна подешавања репродукције</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Приказуј само ставке које су оцењене према узрасту</string>
     <string name="app_notification_update_soon">Ажурирајте сервер са верзије %1$s најмање на %2$s да бисте наставили коришћење апликације после следећег ажурирања.</string>
     <string name="segment_action_ask_to_skip">Питај да прескочиш</string>
     <string name="segment_type_commercial">Рекламе</string>
@@ -497,17 +495,14 @@
     <string name="segment_type_intro">Уводи</string>
     <string name="live_tv_preferences">Опције за ТВ уживо</string>
     <string name="pref_enable_media_management_description">Прикажи опцију за управљање медијима у току листања</string>
-    <string name="pref_screensaver_inapp_enabled">Користи приложени чувар екрана апликације</string>
     <string name="server_setup_incomplete">Подешавање овог сервера није довршено. Отворите Jellyfin у веб прегледачу да завршите подешавање пре него што се пријавите.</string>
     <string name="runtime_hours_minutes">%1$d час %2$d мин</string>
     <string name="runtime_minutes">%1$d мин</string>
     <string name="pref_enable_media_management">Омогући управљање медијима</string>
     <string name="action_connect">Повежи се</string>
     <string name="clear_image_cache_content">Заузима: %1$s</string>
-    <string name="pref_screensaver_ageratingmax">Највећа оцена узраста</string>
     <string name="login_quickconnect_step_2">2. Отворите кориснички мени и идите на страну Брзо повезивање</string>
     <string name="login_quickconnect_step_3">3. Унесите овај код:</string>
-    <string name="pref_screensaver_inapp_enabled_description">Прикажи Jellyfin-ов чувар екрана док је апликација отворена</string>
     <string name="lbl_exit">Изађи</string>
     <string name="lbl_still_watching_default">Три епизоде или 90 минута</string>
     <string name="lbl_still_watching_short">Две епизоде или 60 минута</string>
@@ -527,8 +522,6 @@
     <string name="item_deleted">%1$s обрисан</string>
     <string name="home_section_resume_book">Настави са читањем</string>
     <string name="item_delete_confirm_title">Обриши ставку</string>
-    <string name="pref_screensaver">Чувар екрана</string>
-    <string name="pref_screensaver_inapp_timeout">Покрени чувар екрана после</string>
     <string name="not_set">Није подешено</string>
     <string name="disable_ui_mode_warning">Онемогући упозорење о врсти уређаја</string>
     <string name="indicator_subtitles">CC</string>
@@ -536,11 +529,7 @@
     <string name="pref_crash_reports_enabled">Извештаји о грешкама биће послати последњем серверу који сте користили</string>
     <string name="dolby_atmos">Dolby Atmos</string>
     <string name="dts_hd">DTS:HD</string>
-    <string name="pref_screensaver_ageratingmax_zero">Сви узрасти</string>
-    <string name="pref_screensaver_ageratingmax_entry">Узраст до %1$d година</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Онемогући максимум</string>
     <string name="pref_crash_report_logs">Приложи дневнике</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Приказују се све ставке</string>
     <string name="all_channels">Сви канали</string>
     <string name="current_queue">Тренутни ред</string>
     <string name="past_week">Претходна недеља</string>

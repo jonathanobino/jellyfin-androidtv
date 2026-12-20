@@ -1,11 +1,10 @@
 package org.jellyfin.androidtv.ui.browsing
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.MotionEvent
 import android.view.View
-import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -28,10 +27,8 @@ import org.jellyfin.androidtv.ui.InteractionTrackerViewModel
 import org.jellyfin.androidtv.ui.background.AppBackground
 import org.jellyfin.androidtv.ui.navigation.NavigationAction
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
-import org.jellyfin.androidtv.ui.screensaver.InAppScreensaver
 import org.jellyfin.androidtv.ui.startup.StartupActivity
 import org.jellyfin.androidtv.util.applyTheme
-import org.jellyfin.androidtv.util.isMediaSessionKeyEvent
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import timber.log.Timber
@@ -62,12 +59,6 @@ class MainActivity : FragmentActivity() {
 
 		interfaceMode = preferences[UserPreferences.interfaceMode]
 
-		interactionTrackerViewModel.keepScreenOn.flowWithLifecycle(lifecycle, Lifecycle.State.RESUMED)
-			.onEach { keepScreenOn ->
-				if (keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-				else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-			}.launchIn(lifecycleScope)
-
 		onBackPressedDispatcher.addCallback(this, backPressedCallback)
 		if (savedInstanceState == null && navigationRepository.canGoBack) navigationRepository.reset(clearHistory = true)
 
@@ -76,12 +67,11 @@ class MainActivity : FragmentActivity() {
 			.onEach { action ->
 				handleNavigationAction(action)
 				backPressedCallback.isEnabled = navigationRepository.canGoBack
-				interactionTrackerViewModel.notifyInteraction(canCancel = false, userInitiated = false)
+				interactionTrackerViewModel.notifyInteraction(userInitiated = false)
 			}.launchIn(lifecycleScope)
 
 		binding = ActivityMainBinding.inflate(layoutInflater)
 		binding.background.setContent { AppBackground() }
-		binding.screensaver.setContent { InAppScreensaver() }
 		setContentView(binding.root)
 	}
 
@@ -100,7 +90,6 @@ class MainActivity : FragmentActivity() {
 			navigationRepository.reset(clearHistory = true)
 		}
 
-		interactionTrackerViewModel.activityPaused = false
 	}
 
 	private fun validateAuthentication(): Boolean {
@@ -114,16 +103,12 @@ class MainActivity : FragmentActivity() {
 		return true
 	}
 
-	override fun onPause() {
-		super.onPause()
-
-		interactionTrackerViewModel.activityPaused = true
-	}
-
 	override fun onStop() {
 		super.onStop()
 
-		workManager.enqueue(OneTimeWorkRequestBuilder<LeanbackChannelWorker>().build())
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+			workManager.enqueue(OneTimeWorkRequestBuilder<LeanbackChannelWorker>().build())
+		}
 
 		lifecycleScope.launch(Dispatchers.IO) {
 			Timber.i("MainActivity stopped")
@@ -132,7 +117,7 @@ class MainActivity : FragmentActivity() {
 	}
 
 	private fun handleNavigationAction(action: NavigationAction) {
-		interactionTrackerViewModel.notifyInteraction(canCancel = true, userInitiated = false)
+		interactionTrackerViewModel.notifyInteraction(userInitiated = false)
 
 		when (action) {
 			is NavigationAction.NavigateFragment -> binding.contentView.navigate(action)
@@ -150,12 +135,6 @@ class MainActivity : FragmentActivity() {
 	}
 
 	private fun onKeyEvent(keyCode: Int, event: KeyEvent?): Boolean {
-		// Ignore the key event that closes the screensaver
-		if (interactionTrackerViewModel.visible.value) {
-			interactionTrackerViewModel.notifyInteraction(canCancel = event?.action == KeyEvent.ACTION_UP, userInitiated = true)
-			return true
-		}
-
 		return supportFragmentManager.fragments
 			.any { it.onKeyEvent(keyCode, event) }
 	}
@@ -172,40 +151,6 @@ class MainActivity : FragmentActivity() {
 	override fun onUserInteraction() {
 		super.onUserInteraction()
 
-		interactionTrackerViewModel.notifyInteraction(false, userInitiated = true)
-	}
-
-	@Suppress("RestrictedApi") // False positive
-	override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-		// Ignore the key event that closes the screensaver
-		if (!event.isMediaSessionKeyEvent() && interactionTrackerViewModel.visible.value) {
-			interactionTrackerViewModel.notifyInteraction(canCancel = event.action == KeyEvent.ACTION_UP, userInitiated = true)
-			return true
-		}
-
-		@Suppress("RestrictedApi") // False positive
-		return super.dispatchKeyEvent(event)
-	}
-
-	@Suppress("RestrictedApi") // False positive
-	override fun dispatchKeyShortcutEvent(event: KeyEvent): Boolean {
-		// Ignore the key event that closes the screensaver
-		if (!event.isMediaSessionKeyEvent() && interactionTrackerViewModel.visible.value) {
-			interactionTrackerViewModel.notifyInteraction(canCancel = event.action == KeyEvent.ACTION_UP, userInitiated = true)
-			return true
-		}
-
-		@Suppress("RestrictedApi") // False positive
-		return super.dispatchKeyShortcutEvent(event)
-	}
-
-	override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
-		// Ignore the touch event that closes the screensaver
-		if (interactionTrackerViewModel.visible.value) {
-			interactionTrackerViewModel.notifyInteraction(canCancel = true, userInitiated = true)
-			return true
-		}
-
-		return super.dispatchTouchEvent(ev)
+		interactionTrackerViewModel.notifyInteraction(userInitiated = true)
 	}
 }

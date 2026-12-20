@@ -106,8 +106,10 @@ class BackgroundService(
 		loadBackgroundsJob?.cancel()
 		loadBackgroundsJob = scope.launch(Dispatchers.IO) {
 			_backgrounds = backdropUrls.mapNotNull { url ->
+				// Decode at reduced size: the backdrop is shown blurred/full-screen,
+				// so a 960x540 bitmap looks the same for a fraction of the memory.
 				imageLoader.execute(
-					request = ImageRequest.Builder(context).data(url).build()
+					request = ImageRequest.Builder(context).data(url).size(960, 540).build()
 				).image?.toBitmap()?.asImageBitmap()
 			}
 

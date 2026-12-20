@@ -45,8 +45,7 @@ object ActivityDestinations {
 		)
 	}
 
-	fun startup(context: Context, hideSplash: Boolean = true) = Intent(context, StartupActivity::class.java).apply {
-		putExtra(StartupActivity.EXTRA_HIDE_SPLASH, hideSplash)
+	fun startup(context: Context) = Intent(context, StartupActivity::class.java).apply {
 		// Remove history to prevent user going back to current activity
 		addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
 	}

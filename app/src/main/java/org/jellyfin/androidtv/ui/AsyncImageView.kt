@@ -75,7 +75,7 @@ class AsyncImageView @JvmOverloads constructor(
 			var placeholderOrBlurHash = placeholder
 
 			// Only show blurhash if an image is going to be loaded from the network
-			val isLowRamDevice = context.getSystemService<ActivityManager>()?.isLowRamDevice == true
+			val isLowRamDevice = isEffectiveLowRamDevice(context)
 			if (url != null && blurHash != null && !isLowRamDevice && aspectRatio > 0) withContext(Dispatchers.IO) {
 				val blurHashBitmap = BlurHashDecoder.decode(
 					blurHash,
@@ -95,7 +95,7 @@ class AsyncImageView @JvmOverloads constructor(
 			} else {
 				ImageRequest.Builder(context).apply {
 					val crossFadeDurationMs = crossFadeDuration.inWholeMilliseconds.toInt()
-					if (crossFadeDurationMs > 0) crossfade(crossFadeDurationMs)
+					if (crossFadeDurationMs > 0 && !isLowRamDevice) crossfade(crossFadeDurationMs)
 					else crossfade(false)
 
 					target(this@AsyncImageView)
@@ -107,6 +107,30 @@ class AsyncImageView @JvmOverloads constructor(
 			}
 
 			imageLoader.enqueue(request).job.await()
+		}
+	}
+
+	companion object {
+		private const val LOW_RAM_THRESHOLD_BYTES = 1024L * 1024 * 1024
+
+		@Volatile
+		private var lowRamDevice: Boolean? = null
+
+		/**
+		 * [ActivityManager.isLowRamDevice] is false on some ~1 GB devices (the Tank
+		 * reports ~895 MB total RAM), so also treat <= 1 GiB total RAM as low-RAM for
+		 * expensive image effects (blurhash decode, crossfade).
+		 */
+		fun isEffectiveLowRamDevice(context: Context): Boolean {
+			lowRamDevice?.let { return it }
+
+			val activityManager = context.getSystemService<ActivityManager>()
+			val memoryInfo = ActivityManager.MemoryInfo()
+			activityManager?.getMemoryInfo(memoryInfo)
+			val result = activityManager?.isLowRamDevice == true ||
+				(memoryInfo.totalMem in 1..LOW_RAM_THRESHOLD_BYTES)
+			lowRamDevice = result
+			return result
 		}
 	}
 }

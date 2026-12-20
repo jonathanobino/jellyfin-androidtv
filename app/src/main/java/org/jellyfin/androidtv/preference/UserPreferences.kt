@@ -3,7 +3,6 @@ package org.jellyfin.androidtv.preference
 import android.content.Context
 import android.view.KeyEvent
 import androidx.preference.PreferenceManager
-import org.jellyfin.androidtv.preference.UserPreferences.Companion.screensaverInAppEnabled
 import org.jellyfin.androidtv.preference.constant.InterfaceMode
 import org.jellyfin.androidtv.preference.constant.AppTheme
 import org.jellyfin.androidtv.preference.constant.AudioBehavior
@@ -24,7 +23,6 @@ import org.jellyfin.preference.longPreference
 import org.jellyfin.preference.store.SharedPreferenceStore
 import org.jellyfin.preference.stringPreference
 import org.jellyfin.sdk.model.api.MediaSegmentType
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * User preferences are configurable by the user and change behavior of the application.
@@ -203,26 +201,6 @@ class UserPreferences(context: Context) : SharedPreferenceStore(
 		 * Subtitles offset
 		 */
 		var subtitlesOffsetPosition = floatPreference("subtitles_offset_position", 0.08f)
-
-		/**
-		 * Show screensaver in app
-		 */
-		var screensaverInAppEnabled = booleanPreference("screensaver_inapp_enabled", true)
-
-		/**
-		 * Timeout before showing the screensaver in app, depends on [screensaverInAppEnabled].
-		 */
-		var screensaverInAppTimeout = longPreference("screensaver_inapp_timeout", 5.minutes.inWholeMilliseconds)
-
-		/**
-		 * Age rating used to filter items in the screensaver. Use -1 to disable (omits parameter from requests).
-		 */
-		var screensaverAgeRatingMax = intPreference("screensaver_agerating_max", 13)
-
-		/**
-		 * Whether items shown in the screensaver are required to have an age rating set.
-		 */
-		var screensaverAgeRatingRequired = booleanPreference("screensaver_agerating_required", true)
 
 		/**
 		 * Delay when starting video playback after loading the video player.

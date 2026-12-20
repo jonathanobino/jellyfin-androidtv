@@ -1,6 +1,7 @@
 package org.jellyfin.androidtv
 
 import android.content.Context
+import android.util.Log
 import androidx.startup.Initializer
 import timber.log.Timber
 
@@ -17,12 +18,29 @@ class LogInitializer : Initializer<Unit> {
 				@Suppress("TooGenericExceptionThrown")
 				throw RuntimeException(e)
 			}
-		}
 
-		// Initialize the logging library
-		Timber.plant(Timber.DebugTree())
-		Timber.i("Debug tree planted")
+			// Initialize the logging library
+			Timber.plant(Timber.DebugTree())
+			Timber.i("Debug tree planted")
+		} else {
+			// Release builds only log warnings and errors, without the
+			// stack-walking tag discovery of DebugTree on every call.
+			Timber.plant(ReleaseTree())
+		}
 	}
 
 	override fun dependencies() = emptyList<Class<out Initializer<*>>>()
+
+	private class ReleaseTree : Timber.Tree() {
+		override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+			if (priority < Log.WARN) return
+
+			val safeTag = tag ?: "Jellyfin"
+			if (t == null) {
+				Log.println(priority, safeTag, message)
+			} else {
+				Log.println(priority, safeTag, "$message\n${Log.getStackTraceString(t)}")
+			}
+		}
+	}
 }

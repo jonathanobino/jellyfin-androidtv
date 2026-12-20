@@ -466,10 +466,6 @@
     </plurals>
     <string name="disable_ui_mode_warning">Desativar aviso de tipo de dispositivo</string>
     <string name="enable_reactive_homepage">Ativar pagina inicial reativa</string>
-    <string name="pref_screensaver">Papel de parede</string>
-    <string name="pref_screensaver_inapp_enabled">Utilizar proteção de ecrã da aplicação</string>
-    <string name="pref_screensaver_inapp_enabled_description">Ver o papel de parede do Jellyfin enquanto a aplicação estiver aberta</string>
-    <string name="pref_screensaver_inapp_timeout">Iniciar o papel de parede depois de</string>
     <string name="not_set">Não definido</string>
     <string name="lbl_album_artists">Artistas do album</string>
     <plurals name="minutes">
@@ -498,13 +494,6 @@
     <string name="unreleased">Ainda não foi lançado</string>
     <string name="pref_playback_advanced">Preferências avançadas de reprodução</string>
     <string name="lbl_home">Início</string>
-    <string name="pref_screensaver_ageratingrequired_title">Exigir classificação etária</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Mostrar apenas itens com uma classificação etária definida</string>
-    <string name="pref_screensaver_ageratingmax">Classificação etária máxima</string>
-    <string name="pref_screensaver_ageratingmax_zero">Todas as idades</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Desativar o máximo</string>
-    <string name="pref_screensaver_ageratingmax_entry">Até aos %1$d anos</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Mostrar todos os itens</string>
     <string name="lbl_runtime">Duração</string>
     <string name="photo_albums">Álbuns de fotografias</string>
     <string name="photos">Fotos</string>

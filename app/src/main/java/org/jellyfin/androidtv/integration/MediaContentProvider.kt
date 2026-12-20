@@ -19,7 +19,6 @@ import org.jellyfin.androidtv.integration.provider.ImageProvider
 import org.jellyfin.androidtv.util.ImageHelper
 import org.jellyfin.androidtv.util.apiclient.getUrl
 import org.jellyfin.androidtv.util.apiclient.itemImages
-import org.jellyfin.androidtv.util.sdk.isUsable
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.client.extensions.itemsApi
@@ -46,7 +45,9 @@ class MediaContentProvider : ContentProvider(), KoinComponent {
 	private val api by inject<ApiClient>()
 	private val imageHelper by inject<ImageHelper>()
 
-	override fun onCreate(): Boolean = api.isUsable
+	// Don't resolve the ApiClient graph during provider installation on the main
+	// thread; it is created lazily on first query instead.
+	override fun onCreate(): Boolean = true
 
 	override fun query(
 		uri: Uri,

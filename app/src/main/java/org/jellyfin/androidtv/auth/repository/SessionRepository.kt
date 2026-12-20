@@ -60,7 +60,10 @@ class SessionRepositoryImpl(
 	private val currentSessionMutex = Mutex()
 	private val _currentSession = MutableStateFlow<Session?>(null)
 	override val currentSession = _currentSession.asStateFlow()
-	private val _state = MutableStateFlow(SessionRepositoryState.READY)
+	// Not READY until the first restore finishes: consumers (StartupActivity,
+	// the Plume provider) must not mistake the pre-restore window for a settled
+	// session-less state.
+	private val _state = MutableStateFlow(SessionRepositoryState.RESTORING_SESSION)
 	override val state = _state.asStateFlow()
 
 	override suspend fun restoreSession(destroyOnly: Boolean): Unit = withContext(NonCancellable) {

@@ -317,7 +317,6 @@
     <string name="pref_direct_stream_live_on">트랜스코딩을 하지 않음</string>
     <string name="input_password">비밀번호</string>
     <string name="pref_crash_report_logs_enabled">충돌 보고서에 로그를 포함합니다</string>
-    <string name="pref_screensaver_inapp_enabled_description">앱이 열려 있을 때 Jellyfin 화면 보호기 활성화</string>
     <string name="pref_next_up_timeout_disabled">∞</string>
     <string name="lbl_server">서버</string>
     <string name="help">도움말</string>
@@ -384,10 +383,7 @@
     <string name="pref_enable_media_management">미디어 관리 활성화</string>
     <string name="pref_enable_media_management_description">둘러보기 화면에서 미디어를 관리할 수 있는 옵션 제공</string>
     <string name="item_delete_confirm_title">항목 삭제</string>
-    <string name="pref_screensaver">화면 보호기</string>
-    <string name="pref_screensaver_inapp_enabled">앱 내 화면 보호기 활성화</string>
     <string name="server_issue_outdated_version">서버가 지원되지 않는 %1$s 버전을 사용하고 있습니다. %2$s 이상 버전으로 업데이트 해 주십시오</string>
-    <string name="pref_screensaver_inapp_timeout">화면 보호기 대기 시간</string>
     <string name="enable_reactive_homepage">반응형 홈 페이지 활성화</string>
     <string name="disable_ui_mode_warning">디바이스 형식 경고 비활성화</string>
     <string name="channels">채널</string>
@@ -464,13 +460,6 @@
     <string name="home_section_library">내 미디어</string>
     <string name="pref_subtitles_background_summary">자막 뒤에 검정색 배경을 표시합니다</string>
     <string name="pref_video">비디오</string>
-    <string name="pref_screensaver_ageratingmax">시청 연령 제한</string>
-    <string name="pref_screensaver_ageratingmax_zero">전연령</string>
-    <string name="pref_screensaver_ageratingmax_entry">%1$d세 이하</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">제한 없음</string>
-    <string name="pref_screensaver_ageratingrequired_title">시청 연령 제한 콘텐츠 숨기기</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">연령 제한이 지정된 항목만 보기</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">모든 항목 보기</string>
     <string name="saved_servers">저장된 서버</string>
     <string name="action_login">로그인</string>
     <string name="action_use_password">비밀번호 사용</string>

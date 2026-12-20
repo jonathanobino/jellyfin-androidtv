@@ -460,13 +460,10 @@
     <string name="pref_enable_media_management">Médiakezelés engedélyezése</string>
     <string name="pref_enable_media_management_description">Médiakezelés engedélyezése opció mutatása böngészés közben</string>
     <string name="item_delete_confirm_message">Biztos vagy benne hogy törölni szeretnéd ezt az elemet a szerverről\? Ez a művelet nem vonható vissza.</string>
-    <string name="pref_screensaver">Képernyőkímélő</string>
     <plurals name="minutes">
         <item quantity="one">%1$s perc</item>
         <item quantity="other">%1$s percek</item>
     </plurals>
-    <string name="pref_screensaver_inapp_enabled">Alkalmazáson belüli képernyővédőt</string>
-    <string name="pref_screensaver_inapp_timeout">Képernyővédő indítása ennyi idő után</string>
     <plurals name="hours">
         <item quantity="one">%1$s óra</item>
         <item quantity="other">%1$s órák</item>
@@ -476,7 +473,6 @@
         <item quantity="other">%1$s másodpercek</item>
     </plurals>
     <string name="lbl_latest_in">Nemrég hozzáadott %1$s</string>
-    <string name="pref_screensaver_inapp_enabled_description">Jellyfin képernyővédő használata, amíg az alkalmazás nyitva van</string>
     <string name="lbl_album_artists">Album szerzői</string>
     <plurals name="episodes">
         <item quantity="one">%1$s epizód</item>
@@ -530,13 +526,6 @@
     <string name="unreleased">Még nem kiadott</string>
     <string name="pref_playback_advanced">Fejlett lejátszási beállítások</string>
     <string name="random">Véletlenszerű</string>
-    <string name="pref_screensaver_ageratingmax">Maximum korhatár</string>
-    <string name="pref_screensaver_ageratingmax_zero">Minden korosztály</string>
-    <string name="pref_screensaver_ageratingmax_entry">%1$d éves korig</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Maximum tiltása</string>
-    <string name="pref_screensaver_ageratingrequired_title">Korhatár megkövetelése</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Csak a beállított korhatárnak megfelelő elemeket mutassa</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Minden elem mutatása</string>
     <string name="past_week">Előző hét</string>
     <string name="all_channels">Minden csatorna</string>
     <string name="continue_listening">Hallgatás folytatása</string>

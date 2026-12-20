@@ -148,7 +148,9 @@ dependencies {
 	implementation(libs.androidx.window)
 	implementation(libs.androidx.cardview)
 	implementation(libs.androidx.startup)
-	implementation(libs.bundles.androidx.compose)
+	implementation(libs.androidx.compose.foundation)
+	implementation(libs.androidx.compose.ui.tooling.preview)
+	debugImplementation(libs.androidx.compose.ui.tooling)
 	implementation(libs.accompanist.permissions)
 
 	// Dependency Injection

@@ -462,16 +462,12 @@
     <plurals name="episodes">
         <item quantity="other">%1$s tập</item>
     </plurals>
-    <string name="pref_screensaver">Bảo vệ màn hình</string>
     <string name="enable_reactive_homepage">Kích hoạt trang chủ phản ứng</string>
     <string name="not_set">Không thiết lập</string>
-    <string name="pref_screensaver_inapp_enabled">Sử dụng trình bảo vệ màn hình trong ứng dụng</string>
     <string name="lbl_latest_in">Đã thêm gần đây vào %1$s</string>
-    <string name="pref_screensaver_inapp_timeout">Bắt đầu trình bảo vệ màn hình sau</string>
     <plurals name="hours">
         <item quantity="other">%1$s giờ</item>
     </plurals>
-    <string name="pref_screensaver_inapp_enabled_description">Hiển thị trình bảo vệ màn hình Jellyfin khi ứng dụng đang mở</string>
     <string name="disable_ui_mode_warning">Tắt cảnh báo loại thiết bị</string>
     <string name="because_you_watched">Bởi vì bạn đã xem %1$s</string>
     <string name="lbl_hide_watched_checkmark">Khi vãn còn tập</string>
@@ -491,13 +487,6 @@
     <string name="clear_image_cache">Xóa bộ nhớ đệm hình ảnh</string>
     <string name="clear_image_cache_content">Đã dùng: %1$s</string>
     <string name="lbl_home">Trang chủ</string>
-    <string name="pref_screensaver_ageratingmax">Đánh giá độ tuổi tối đa</string>
-    <string name="pref_screensaver_ageratingmax_zero">Mọi lứa tuổi</string>
-    <string name="pref_screensaver_ageratingmax_entry">Đến tuổi %1$d</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Tắt tối đa</string>
-    <string name="pref_screensaver_ageratingrequired_title">Yêu cầu đánh giá độ tuổi</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Chỉ hiển thị các mục có xếp hạng độ tuổi</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Hiển thị tất cả các mục</string>
     <plurals name="movies">
         <item quantity="other">%1$s phim</item>
     </plurals>

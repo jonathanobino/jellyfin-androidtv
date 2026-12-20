@@ -481,7 +481,6 @@
     <string name="not_set">Nenustatyta</string>
     <string name="dolby_vision">Dolby Vision</string>
     <string name="indicator_subtitles">CC</string>
-    <string name="pref_screensaver_inapp_timeout">Įjungti ekrano užsklandą po</string>
     <string name="photo_albums">Nuotraukų albumai</string>
     <string name="dca">DTS</string>
     <plurals name="minutes">
@@ -545,29 +544,19 @@
         <item quantity="few">%1$s TV laidos</item>
         <item quantity="other">%1$s TV laidų</item>
     </plurals>
-    <string name="pref_screensaver_ageratingmax">Maksimalus amžiaus įvertinimas</string>
-    <string name="pref_screensaver_ageratingmax_zero">Visų metų</string>
-    <string name="pref_screensaver">Ekrano užsklanda</string>
-    <string name="pref_screensaver_inapp_enabled">Naudoti programos ekrano užsklandą</string>
     <string name="lbl_hide_watched_checkmark">Kai likę epizodų</string>
     <string name="item_delete_confirm_title">Ištrinti elementą</string>
     <string name="pref_enable_media_management_description">Rodyti nustatymą valdyti turinį naršant</string>
-    <string name="pref_screensaver_inapp_enabled_description">Rodyti Jellyfin ekrano užsklandą kai programa atidaryta</string>
     <string name="item_delete_confirm_message">Ar tikrai norite ištrinti šį elementą iš serverio? Šio veiksmo atšaukti negalima.</string>
     <string name="dts_x">DTS:X</string>
     <string name="dts_hd">DTS:HD</string>
     <string name="pref_playback_advanced">Išplėstinės grojimo nuostatos</string>
-    <string name="pref_screensaver_ageratingmax_entry">Iki %1$d amžiaus</string>
     <string name="dolby_atmos">Dolby Atmos</string>
-    <string name="pref_screensaver_ageratingrequired_title">Reikalauti amžiaus įvertinimo</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Išjungti maksimumą</string>
     <plurals name="items">
         <item quantity="one">%1$s dalykas</item>
         <item quantity="few">%1$s dalykai</item>
         <item quantity="other">%1$s dalykų</item>
     </plurals>
-    <string name="pref_screensaver_ageratingrequired_enabled">Rodomi tik su amžiaus įvertinimu</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Rodomi visi</string>
     <string name="item_deletion_failed">Nepavyko ištrinti %1$s</string>
     <plurals name="seconds">
         <item quantity="one">%1$s sekundė</item>

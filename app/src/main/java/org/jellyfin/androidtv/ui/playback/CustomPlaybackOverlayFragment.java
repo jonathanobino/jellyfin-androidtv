@@ -137,8 +137,6 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
     private final Lazy<BackgroundService> backgroundService = inject(BackgroundService.class);
     private final Lazy<ImageHelper> imageHelper = inject(ImageHelper.class);
 
-    private final PlaybackOverlayFragmentHelper helper = new PlaybackOverlayFragmentHelper(this);
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -222,7 +220,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
         PlaybackController playbackController = playbackControllerContainer.getValue().getPlaybackController();
 
         if (playbackController != null) {
-            playbackController.init(new VideoManager(requireActivity(), view, helper), this);
+            playbackController.init(new VideoManager(requireActivity(), view, this), this);
         }
     }
 

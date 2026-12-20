@@ -460,7 +460,6 @@
     </plurals>
     <string name="not_set">No definit</string>
     <string name="item_deletion_failed">No es pot eliminar %1$s</string>
-    <string name="pref_screensaver_inapp_enabled_description">Mostra el protector de pantalla de Jellyfin mentre l\'aplicació és oberta</string>
     <string name="enable_reactive_homepage">Activa la pàgina reactiva d\'inici</string>
     <string name="lbl_album_artists">Artistes de l\'àlbum</string>
     <plurals name="seconds">
@@ -489,9 +488,6 @@
     <string name="pref_enable_media_management_description">Mostra l\'opció de gestionar el contingut multimèdia mentre es navega</string>
     <string name="item_delete_confirm_title">Elimina l\'element</string>
     <string name="item_delete_confirm_message">N\'esteu segur, que desitgeu eliminar aquest element del servidor? Aquesta acció no es pot desfer.</string>
-    <string name="pref_screensaver">Estalvi de pantalla</string>
-    <string name="pref_screensaver_inapp_enabled">Fes servir l\'estalvi de pantalla de l\'aplicació</string>
-    <string name="pref_screensaver_inapp_timeout">Inicia l\'estalvi de pantalla després de</string>
     <string name="disable_ui_mode_warning">Desactiva l\'avís de tipus de dispositiu</string>
     <string name="because_you_watched">Perquè heu mirat %1$s</string>
     <string name="photo_albums">Àlbums de fotografies</string>
@@ -538,14 +534,7 @@
     <string name="random">Aleatori</string>
     <string name="unreleased">Encara no s\'ha estrenat</string>
     <string name="lbl_home">Inici</string>
-    <string name="pref_screensaver_ageratingmax">Classificació d\'edat màxima</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Només es mostren elements amb una classificació per edat indicada</string>
     <string name="pref_playback_advanced">Opcions avançades de reproducció</string>
-    <string name="pref_screensaver_ageratingmax_zero">Totes les edats</string>
-    <string name="pref_screensaver_ageratingmax_entry">Fins als %1$d anys</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Deshabilita el màxim</string>
-    <string name="pref_screensaver_ageratingrequired_title">Requereix classificació d\'edat</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">S\'estan mostrant tots els elements</string>
     <string name="all_channels">Tots els canals</string>
     <string name="app_notification_update_soon">Actualitzeu el servidor de %1$s fins a almenys %2$s per a continuar fent servir l\'aplicació després de la següent actualització.</string>
     <string name="current_queue">Cua actual</string>

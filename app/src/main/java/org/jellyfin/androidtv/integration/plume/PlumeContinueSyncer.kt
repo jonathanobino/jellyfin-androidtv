@@ -3,6 +3,7 @@ package org.jellyfin.androidtv.integration.plume
 import android.content.Context
 import android.graphics.Bitmap
 import coil3.ImageLoader
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.toBitmap as coilToBitmap
 import kotlinx.coroutines.CancellationException
@@ -84,16 +85,24 @@ class PlumeContinueSyncer(
 				return@runCatching
 			}
 
-			// Artwork is downloaded only for entries that are actually published.
-			// Continue-watching runs first, so a favorite that is also in the
-			// continue-watching list reuses the same deterministic token/file
-			// in ensureArtwork instead of downloading its poster twice (only a
-			// previously failed download is retried, once per list).
+			// Publish the rows first (artwork files may still be missing; the
+			// provider hides artwork_uri until the file exists), then download
+			// the missing artwork and publish again. Continue-watching runs
+			// first, so a favorite sharing the same deterministic token reuses
+			// the file instead of downloading its poster twice.
 			val entries = buildEntries(continueItems)
 			val watchlist = buildEntries(watchlistItems)
 
 			store.save(sessionKey, entries, watchlist)
 			notifyChanged()
+
+			val entriesWithArtwork = downloadArtwork(entries)
+			val watchlistWithArtwork = downloadArtwork(watchlist)
+			if (entriesWithArtwork != entries || watchlistWithArtwork != watchlist) {
+				store.save(sessionKey, entriesWithArtwork, watchlistWithArtwork)
+				notifyChanged()
+			}
+
 			Timber.d(
 				"Plume sync complete: ${entries.size} continue-watching, ${watchlist.size} watchlist entries"
 			)
@@ -129,13 +138,21 @@ class PlumeContinueSyncer(
 			sortOrder = setOf(SortOrder.ASCENDING),
 		).content.items
 
-	/** Maps items to publishable entries, downloading each entry's poster once. */
-	private suspend fun buildEntries(items: List<BaseItemDto>): List<PlumeCacheEntry> =
+	/** Maps items to publishable entries. Artwork is downloaded separately, in phase 2. */
+	private fun buildEntries(items: List<BaseItemDto>): List<PlumeCacheEntry> =
 		items.mapNotNull { item ->
 			val sourceUrl = runCatching { PlumeContinueMapper.imageUrl(item, api) }
 				.getOrNull()
-			val entry = PlumeContinueMapper.toEntry(item, sourceUrl) ?: return@mapNotNull null
-			val token = entry.artworkToken ?: return@mapNotNull entry
+			PlumeContinueMapper.toEntry(item, sourceUrl)
+		}
+
+	/**
+	 * Downloads each entry's poster (unless already cached on disk) and drops the
+	 * artwork token for entries whose poster could not be fetched.
+	 */
+	private suspend fun downloadArtwork(entries: List<PlumeCacheEntry>): List<PlumeCacheEntry> =
+		entries.map { entry ->
+			val token = entry.artworkToken ?: return@map entry
 			if (ensureArtwork(entry, token)) {
 				entry
 			} else {
@@ -172,12 +189,17 @@ class PlumeContinueSyncer(
 				ImageRequest.Builder(context)
 					.data(sourceUrl)
 					.size(PlumeContinueMapper.ARTWORK_MAX_WIDTH, PlumeContinueMapper.ARTWORK_MAX_WIDTH)
+					// The files in the plume store are the cache: keep the decoded
+					// bitmaps out of the app-wide Coil caches entirely.
+					.memoryCachePolicy(CachePolicy.DISABLED)
+					.diskCachePolicy(CachePolicy.DISABLED)
 					.build()
 			)
 			val bitmap: Bitmap = result.image?.coilToBitmap() ?: return false
 			tmp.outputStream().use { output ->
 				bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
 			}
+			bitmap.recycle()
 			if (tmp.length() <= 0L) return false
 			if (target.exists()) target.delete()
 			tmp.renameTo(target) && target.length() > 0L

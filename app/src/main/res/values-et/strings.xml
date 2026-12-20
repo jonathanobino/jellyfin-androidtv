@@ -326,7 +326,6 @@
     <string name="pref_accounts">Kontod</string>
     <string name="pref_browsing">Sirvimine</string>
     <string name="enable_reactive_homepage">Luba reaktiivne koduleht</string>
-    <string name="pref_screensaver">Ekraanisäästja</string>
     <string name="photo_albums">Fotoalbumid</string>
     <string name="photos">Fotod</string>
     <string name="channels">Kanalid</string>
@@ -420,7 +419,6 @@
     <string name="crash_report_toast">Oih! Midagi läks valesti, teie Jellyfini serverisse saadeti krahhiaruanne.</string>
     <string name="server_setup_incomplete">Selle serveri seadistamine pole lõpetatud. Avage Jellyfin veebibrauseris, et enne sisselogimist seadistamine lõpule viia.</string>
     <string name="pref_enable_media_management">Luba meediahaldus</string>
-    <string name="pref_screensaver_inapp_timeout">Pärast seda käivitage ekraanisäästja</string>
     <string name="lbl_hidden">Peidetud</string>
     <string name="pref_theme_muted_purple">Summutatud lilla</string>
     <string name="lbl_starting_early_ending_after">Algab %1$s varem ja lõpeb %2$s pärast ajakava</string>
@@ -488,12 +486,10 @@
     <string name="episode_name_special">eriosa</string>
     <string name="item_deletion_failed">%1$s ei saa kustutada</string>
     <string name="pref_enable_media_management_description">Kuva sirvimise ajal meedia haldamise suvand</string>
-    <string name="pref_screensaver_inapp_enabled_description">Kuvage Jellyfini ekraanisäästja, kui rakendus on avatud</string>
     <plurals name="minutes">
         <item quantity="one">%1$s minut</item>
         <item quantity="other">%1$s minutit</item>
     </plurals>
-    <string name="pref_screensaver_inapp_enabled">Kasutage rakendusesisest ekraanisäästjat</string>
     <string name="lbl_runtime">Kestus</string>
     <string name="lbl_home">Kodu</string>
     <string name="dolby_atmos">Dolby Atmos</string>
@@ -511,7 +507,6 @@
     <string name="lbl_subtitle_text_stroke_color">Subtiitrite piirjoone värv</string>
     <string name="indicator_subtitles">CC Subtiitrid</string>
     <string name="clear_image_cache">Puhasta pildi vahemälu</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Keela maksimaalne</string>
     <string name="all_channels">Kõik kanalid</string>
     <plurals name="movies">
         <item quantity="one">%1$s film</item>
@@ -531,23 +526,17 @@
     <string name="dca">DTS</string>
     <string name="dts_x">DTS:X</string>
     <string name="clear_image_cache_content">Kasutatud: %1$s</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Kuvatakse ainult vanusepiiranguga üksused</string>
     <string name="past_week">Eelmine nädal</string>
     <string name="scheduled_in_next_24_hours">Plaanitud järgmise 24 tunni jooksul</string>
     <string name="past_24_hours">Viimased 24 tundi</string>
-    <string name="pref_screensaver_ageratingrequired_title">Nõua vanusepiirangut</string>
     <string name="person_birthday_and_age">Sündinud %1$s (%2$d)</string>
     <string name="dolby_vision">Dolby Vision</string>
     <string name="random">Juhuslik</string>
     <string name="pref_playback_advanced">Täpsemad taasesituse eelistused</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Kuvatakse kõik üksused</string>
     <plurals name="tv_series">
         <item quantity="one">%1$s Telesari</item>
         <item quantity="other">%1$s Telesarjad</item>
     </plurals>
-    <string name="pref_screensaver_ageratingmax_zero">Kõik vanused</string>
-    <string name="pref_screensaver_ageratingmax">Maksimaalne vanusepiirang</string>
-    <string name="pref_screensaver_ageratingmax_entry">Kuni vanusele %1$d</string>
     <string name="prefer_exoplayer_ffmpeg">Eelista heli taasesituseks FFmpeg\'i</string>
     <string name="prefer_exoplayer_ffmpeg_content">Kasuta FFmpeg\'i heli dekodeerimiseks isegi kui platvormile on saadaolevad koodekid.</string>
     <string name="pref_subtitles_bold">Paks tekst</string>

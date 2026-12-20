@@ -425,8 +425,6 @@
     <string name="app_notification_beta">Uygulama %1$s sürümüne güncellendi
 \nJellyfin beta programına katıldığınız için teşekkür ederiz.</string>
     <string name="pref_enable_media_management_description">Göz atarken medyayı yönetme seçeneğini göster</string>
-    <string name="pref_screensaver">Ekran Koruyucu</string>
-    <string name="pref_screensaver_inapp_enabled">Uygulama içi ekran koruyucuyu kullanın</string>
     <string name="not_set">Ayarlanmadı</string>
     <string name="lbl_album_artists">Albüm sanatçıları</string>
     <plurals name="minutes">
@@ -472,8 +470,6 @@
     <string name="item_deletion_failed">%1$s silinemiyor</string>
     <string name="item_delete_confirm_title">Ögeyi sil</string>
     <string name="item_delete_confirm_message">Bu ögeyi sunucudan silmek istediğinizden emin misiniz\? Bu eylem geri alınamaz.</string>
-    <string name="pref_screensaver_inapp_enabled_description">Uygulama açıkken Jellyfin ekran koruyucusunu gösterir</string>
-    <string name="pref_screensaver_inapp_timeout">Ekran koruyucuyu başlat</string>
     <plurals name="seconds">
         <item quantity="one">%1$s saniye</item>
         <item quantity="other">%1$s saniye</item>
@@ -529,13 +525,6 @@
     <string name="random">Rastgele</string>
     <string name="unreleased">Henüz yayınlanmadı</string>
     <string name="pref_playback_advanced">Gelişmiş oynatma tercihleri</string>
-    <string name="pref_screensaver_ageratingmax">En yüksek yaş derecelendirmesi</string>
-    <string name="pref_screensaver_ageratingmax_entry">%1$d yaşına kadar</string>
-    <string name="pref_screensaver_ageratingmax_zero">Bütün yaşlar</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">En yüksek yaşı devre dışı bırak</string>
-    <string name="pref_screensaver_ageratingrequired_title">Yaş derecelendirmesi gerektir</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Yalnızca yaş derecelendirmesi ayarlanmış ögeleri göster</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Tüm ögeler gösteriliyor</string>
     <string name="lbl_home">Ana Ekran</string>
     <string name="app_notification_update_soon">Bir sonraki güncellemeden sonra uygulamayı kullanmaya devam etmek için sunucunuzu %1$s sürümünden en az %2$s sürümüne güncelleyin.</string>
     <string name="all_channels">Tüm kanallar</string>

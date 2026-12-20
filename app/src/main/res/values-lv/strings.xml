@@ -477,12 +477,10 @@
     <string name="prefer_exoplayer_ffmpeg_content">Audio dekodēšanai izmantot FFmpeg, pat ja ir pieejami platformas kodeki.</string>
     <string name="preference_enable_trickplay">Iespējot trickplay video atskaņotājā</string>
     <string name="lbl_starting_early_ending_on_schedule">Sākt %1$s agri un beigt saskaņā ar grafiku</string>
-    <string name="pref_screensaver_inapp_timeout">Sākt ekrānsaudzētāju pēc</string>
     <string name="item_delete_confirm_title">Dzēst vienumu</string>
     <string name="dts_x">DTS:X</string>
     <string name="enable_reactive_homepage">Iespējot reaģējošu sākuma lapu</string>
     <string name="pref_playback_advanced">Papildus atskaņošanas preferences</string>
-    <string name="pref_screensaver_ageratingrequired_title">Pieprasīt vecuma reitingu</string>
     <string name="all_channels">Visi kanāli</string>
     <string name="scheduled_in_next_24_hours">Plānots nākamo 24 stundu laikā</string>
     <string name="past_24_hours">Pēdējās 24 stundas</string>
@@ -514,9 +512,6 @@
     </plurals>
     <string name="clear_image_cache_content">izmantots: %1$s</string>
     <string name="clear_image_cache">Dzēst attēlu kešatmiņu</string>
-    <string name="pref_screensaver_ageratingmax_zero">Visu vecumu</string>
-    <string name="pref_screensaver_ageratingmax_entry">Līdz %1$d gadiem</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Rādīt visu</string>
     <string name="color_blue">Zils</string>
     <string name="item_delete_confirm_message">Vai esat pārliecināts, ka vēlaties izdzēst šo vienumu no servera? Šo darbību nevar atcelt.</string>
     <string name="dca">DTS</string>
@@ -537,14 +532,12 @@
         <item quantity="other">%1$s dziesmas</item>
     </plurals>
     <string name="color_cyan">Ciāns</string>
-    <string name="pref_screensaver_inapp_enabled_description">Rādīt Jellyfin ekrānsaudzētāju, kamēr ir atvērta lietotne</string>
     <string name="lbl_special">Īpašs</string>
     <string name="color_red">Sarkans</string>
     <string name="color_black">Melns</string>
     <string name="server_setup_incomplete">Šī servera iestatīšana nav pabeigta. Atveriet Jellyfin tīmekļa pārlūkprogrammā, lai pabeigtu iestatīšanu pirms pierakstīšanās.</string>
     <string name="item_deletion_failed">Nav iespējams izdzēst %1$s</string>
     <string name="item_deleted">%1$s izdzēsts</string>
-    <string name="pref_screensaver_inapp_enabled">Izmantot lietotnes ekrānsaudzētāju</string>
     <plurals name="seconds">
         <item quantity="zero">%1$s sekundes</item>
         <item quantity="one">%1$s sekunde</item>
@@ -565,12 +558,8 @@
         <item quantity="one">%1$s epizode</item>
         <item quantity="other">%1$s epizodes</item>
     </plurals>
-    <string name="pref_screensaver">Ekrānsaudzētājs</string>
-    <string name="pref_screensaver_ageratingmax">Maksimālais vecuma reitings</string>
     <string name="random">Nejauši</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Atspējot maksimumu</string>
     <string name="channels">Kanāli</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Rādīt tikai vienumus, kuriem ir iestatīts vecuma reitings</string>
     <string name="past_week">Pagājušā nedēļa</string>
     <string name="segment_type_commercial">Reklāmas</string>
     <string name="segment_type_preview">Priekšskatījumi</string>

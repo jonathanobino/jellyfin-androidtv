@@ -355,7 +355,6 @@
     <string name="action_connect">कनेक्ट करें</string>
     <string name="item_deleted">%1$s हटा दिया गया</string>
     <string name="pref_enable_media_management_description">ब्राउज़ करते समय मीडिया प्रबंधित करने का विकल्प दिखाएँ</string>
-    <string name="pref_screensaver">स्क्रीनसेवर</string>
     <string name="lbl_season_number">सीज़न%1$d</string>
     <string name="license_website">वेबसाइट</string>
     <string name="action_use_password">पासवर्ड का उपयोग करें</string>
@@ -456,7 +455,6 @@
     <string name="input_password">पासवर्ड</string>
     <string name="pref_refresh_rate_scale_on_tv">टीवी पर स्केल</string>
     <string name="episode_name_special">विशेष</string>
-    <string name="pref_screensaver_inapp_enabled">इन-ऐप स्क्रीनसेवर का उपयोग करें</string>
     <string name="lbl_sign_out_content">अगली बार उपयोग करने पर लॉगिन आवश्यक है</string>
     <string name="lbl_remove_server">सर्वर हटाएँ</string>
     <string name="lbl_user_last_used">अंतिम बार उपयोग किया गया उपयोगकर्ता %1$s %2$s पर</string>
@@ -483,13 +481,9 @@
     <string name="segment_type_unknown">अज्ञात खंड</string>
     <string name="prefer_exoplayer_ffmpeg">ऑडियो प्लेबैक के लिए FFmpeg को प्राथमिकता दें</string>
     <string name="segment_action_nothing">कुछ मत करो</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">अधिकतम आयु बंद करें</string>
-    <string name="pref_screensaver_inapp_timeout">इसके बाद स्क्रीनसेवर प्रारंभ करें</string>
     <string name="enable_reactive_homepage">प्रतिक्रियाशील होमपेज चालू करें</string>
     <string name="dts_hd">डीटीएस:एचडी</string>
     <string name="clear_image_cache_content">इस्तेमाल किया गया: %1$s</string>
-    <string name="pref_screensaver_ageratingrequired_title">आयु रेटिंग की आवश्यकता</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">सभी आइटम दिखाए जा रहे हैं</string>
     <string name="app_notification_update_soon">अगले अपडेट के बाद ऐप का उपयोग जारी रखने के लिए अपने सर्वर को %1$s से कम से कम %2$s तक अपडेट करें।</string>
     <string name="prefer_exoplayer_ffmpeg_content">ऑडियो को डिकोड करने के लिए FFmpeg का उपयोग करें, भले ही प्लेटफ़ॉर्म कोडेक उपलब्ध हों।</string>
     <string name="segment_action_skip">स्किप</string>
@@ -524,14 +518,11 @@
         <item quantity="other">%1$s फिल्में</item>
     </plurals>
     <string name="dca">डीटीएस</string>
-    <string name="pref_screensaver_ageratingmax_entry">%1$d आयु तक</string>
     <string name="segment_type_preview">प्रीव्यू</string>
     <string name="segment_type_outro">आऊटरो</string>
     <string name="skip_forward_length">स्किप फॉरवर्ड लंबाई</string>
-    <string name="pref_screensaver_inapp_enabled_description">ऐप खुला होने पर जेलीफिन स्क्रीनसेवर दिखाएं</string>
     <string name="dolby_vision">डॉल्बी विजन</string>
     <string name="pref_playback_advanced">उन्नत प्लेबैक विकल्प</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">केवल आयु रेटिंग सेट वाले आइटम दिखाए जा रहे हैं</string>
     <string name="all_channels">सभी चैनल</string>
     <string name="indicator_subtitles_hearing_impaired">एसडीएच</string>
     <string name="past_week">पिछले सप्ताह</string>
@@ -585,7 +576,5 @@
         <item quantity="one">%1$s गाना</item>
         <item quantity="other">%1$s गानें</item>
     </plurals>
-    <string name="pref_screensaver_ageratingmax">अधिकतम आयु रेटिंग</string>
-    <string name="pref_screensaver_ageratingmax_zero">सभी उम्र</string>
     <string name="pref_subtitles_position">नीचे से अंतर</string>
 </resources>

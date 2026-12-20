@@ -483,16 +483,12 @@
     </plurals>
     <string name="enable_reactive_homepage">Activar página de inicio reactiva</string>
     <string name="lbl_album_artists">Artistas del álbum</string>
-    <string name="pref_screensaver_inapp_enabled">Utilizar el salvapantallas de la aplicación</string>
     <string name="not_set">No establecido</string>
     <plurals name="tracks">
         <item quantity="one">%1$s pista</item>
         <item quantity="many">%1$s pistas</item>
         <item quantity="other">%1$s pistas</item>
     </plurals>
-    <string name="pref_screensaver_inapp_enabled_description">Mostrar el salvapantallas de Jellyfin mientras la aplicación esté abierta</string>
-    <string name="pref_screensaver_inapp_timeout">Iniciar el salvapantallas después de</string>
-    <string name="pref_screensaver">Salvapantallas</string>
     <string name="disable_ui_mode_warning">Deshabilitar advertencia sobre el tipo de dispositivo</string>
     <string name="because_you_watched">Ya que viste %1$s</string>
     <string name="lbl_hide_watched_checkmark">Cuando hay episodios pendientes</string>
@@ -540,13 +536,6 @@
     <string name="pref_playback_advanced">Preferencias avanzadas de reproducción</string>
     <string name="unreleased">Sin estrenar</string>
     <string name="lbl_home">Inicio</string>
-    <string name="pref_screensaver_ageratingmax">Máxima clasificación por edades</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Mostrando solo elementos con clasificación por edades</string>
-    <string name="pref_screensaver_ageratingmax_zero">Todas las edades</string>
-    <string name="pref_screensaver_ageratingmax_entry">Hasta %1$d años</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Deshabilitar el máximo</string>
-    <string name="pref_screensaver_ageratingrequired_title">Requerir clasificación por edades</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Mostrando todos los elementos</string>
     <string name="all_channels">Todos los canales</string>
     <string name="app_notification_update_soon">Actualiza tu servidor de %1$s a %2$s como mínimo para seguir utilizando la aplicación tras la próxima actualización.</string>
     <string name="current_queue">Cola actual</string>

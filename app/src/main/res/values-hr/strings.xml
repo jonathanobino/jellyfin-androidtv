@@ -460,14 +460,10 @@
     <string name="pref_audio">Audio</string>
     <string name="searchable_hint">Pretraži Jellyfin</string>
     <string name="episode_name_special">specijalna</string>
-    <string name="pref_screensaver_inapp_enabled">Koristi čuvar zaslona u aplikaciji</string>
     <string name="not_set">Nije postavljeno</string>
     <string name="lbl_album_artists">Izvođači albuma</string>
     <string name="disable_ui_mode_warning">Onemogući upozorenje vrste uređaja</string>
     <string name="enable_reactive_homepage">Omogući reaktivnu početnu stranicu</string>
-    <string name="pref_screensaver_inapp_timeout">Pokreni čuvar zaslona nakon</string>
-    <string name="pref_screensaver">Čuvar zaslona</string>
-    <string name="pref_screensaver_inapp_enabled_description">Prikaži Jellyfin čuvar zaslona kada je aplikacija otvorena</string>
     <string name="lbl_latest_in">Nedavno dodano u %1$s</string>
     <string name="because_you_watched">Zato što si gledao %1$s</string>
     <string name="photo_albums">Foto albumi</string>
@@ -551,7 +547,6 @@
         <item quantity="other">%1$s zapisi</item>
     </plurals>
     <string name="video_start_delay">Odgoda početka videa</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Prikaži samo stavke sa postavljenom dobnom skupinom</string>
     <string name="segment_action_ask_to_skip">Pitaj za preskok</string>
     <string name="pref_mediasegment_actions">Akcije dijelova medija</string>
     <string name="app_notification_update_soon">Nadogradi server sa %1$s na barem %2$s kako bi nastavio koristiti aplikaciju nakon nadogradnje.</string>
@@ -564,14 +559,8 @@
     <string name="past_week">Prošli tjedan</string>
     <string name="pref_playback_advanced">Napredne postavke reprodukcije</string>
     <string name="unreleased">Neobjavljeno</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Ukloni najvišu dobnu ocjenu</string>
     <string name="scheduled_in_next_24_hours">Na rasporedu slijedeća 24 sata</string>
-    <string name="pref_screensaver_ageratingrequired_title">Iziskuj dobnu ocjenu</string>
     <string name="random">Nasumice</string>
-    <string name="pref_screensaver_ageratingmax_zero">Sve dobne skupine</string>
-    <string name="pref_screensaver_ageratingmax_entry">Do dobi %1$d</string>
-    <string name="pref_screensaver_ageratingmax">Najviša dobna skupina</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Prikaži sve sadržaje</string>
     <string name="preference_enable_trickplay">Omogući trickplay u video playeru</string>
     <string name="lbl_exit">Izlaz</string>
     <string name="runtime_hours_minutes">%1$dh %2$dm</string>

@@ -460,9 +460,6 @@
     <string name="pref_enable_media_management">Povoliť správu medií</string>
     <string name="pref_enable_media_management_description">Zobraziť možnosti na správu medií počas prehliadania</string>
     <string name="item_delete_confirm_message">Naozaj chcete odstrániť túto položku zo servera\? Túto akciu nie je možné vrátiť späť.</string>
-    <string name="pref_screensaver">Šetrič obrazovky</string>
-    <string name="pref_screensaver_inapp_enabled_description">Zobrazovať šetrič obrazovky vstavaný v Jellyfine, dokým je aplikácia otvorená</string>
-    <string name="pref_screensaver_inapp_timeout">Spustiť šetrič obrazovky po</string>
     <plurals name="tracks">
         <item quantity="one">%1$s stopa</item>
         <item quantity="few">%1$s stopy</item>
@@ -473,7 +470,6 @@
         <item quantity="few">%1$s minútach</item>
         <item quantity="other">%1$s minútach</item>
     </plurals>
-    <string name="pref_screensaver_inapp_enabled">Použiť vstavaný šetrič obrazovky</string>
     <plurals name="episodes">
         <item quantity="one">%1$s epizóda</item>
         <item quantity="few">%1$s epizódy</item>
@@ -540,13 +536,6 @@
     <string name="unreleased">Zatiaľ nevydané</string>
     <string name="pref_playback_advanced">Pokročilé nastavenia prehrávania</string>
     <string name="lbl_home">Domov</string>
-    <string name="pref_screensaver_ageratingmax">Maximálne vekové hodnotenie</string>
-    <string name="pref_screensaver_ageratingmax_zero">Všetky vekové kategórie</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Zobrazenie všetkých položiek</string>
-    <string name="pref_screensaver_ageratingmax_entry">Do veku %1$d</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Zakázať maximum</string>
-    <string name="pref_screensaver_ageratingrequired_title">Vyžadovať vekové hodnotenie</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Zobrazenie iba položiek s nastaveným vekovým hodnotením</string>
     <string name="app_notification_update_soon">Ak chcete pokračovať v používaní aplikácie po ďalšej aktualizácii, aktualizujte svoj server z %1$s na aspoň %2$s.</string>
     <string name="all_channels">Všetky kanály</string>
     <string name="current_queue">Aktuálna fronta</string>

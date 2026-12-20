@@ -2,14 +2,16 @@ package org.jellyfin.androidtv
 
 import android.app.Application
 import android.content.Context
+import android.os.Build
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.await
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.acra.ACRA
 import org.jellyfin.androidtv.data.eventhandling.SocketHandler
 import org.jellyfin.androidtv.data.repository.NotificationsRepository
@@ -22,45 +24,59 @@ import java.util.concurrent.TimeUnit
 
 @Suppress("unused")
 class JellyfinApplication : Application() {
+
+	// Fire-and-forget scope for session-start work that must not block navigation to the home screen.
+	private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
 	override fun onCreate() {
 		super.onCreate()
 
 		// Don't run in ACRA service
 		if (ACRA.isACRASenderServiceProcess()) return
 
-		val notificationsRepository by inject<NotificationsRepository>()
-		notificationsRepository.addDefaultNotifications()
+		appScope.launch {
+			val notificationsRepository by inject<NotificationsRepository>()
+			notificationsRepository.addDefaultNotifications()
+		}
 	}
 
 	/**
 	 * Called from the StartupActivity when the user session is started.
+	 * Non-blocking: everything runs on [appScope] so the home screen is not
+	 * delayed by WorkManager bookkeeping, the socket setup or the Plume sync.
 	 */
-	suspend fun onSessionStart() = withContext(Dispatchers.IO) {
-		val workManager by inject<WorkManager>()
-		val socketListener by inject<SocketHandler>()
+	fun onSessionStart() {
+		// Update background worker. The Leanback channels only exist on API 26+;
+		// on lower versions the worker returns failure immediately, so skip the
+		// WorkManager database work entirely (also keeps Room off the cold path).
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+			appScope.launch {
+				val workManager by inject<WorkManager>()
 
-		// Update background worker
-		launch {
-			// Cancel all current workers
-			workManager.cancelAllWork().await()
+				// Cancel all current workers
+				workManager.cancelAllWork().await()
 
-			// Recreate periodic workers
-			workManager.enqueueUniquePeriodicWork(
-				LeanbackChannelWorker.PERIODIC_UPDATE_REQUEST_NAME,
-				ExistingPeriodicWorkPolicy.UPDATE,
-				PeriodicWorkRequestBuilder<LeanbackChannelWorker>(1, TimeUnit.HOURS)
-					.setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.MINUTES)
-					.build()
-			).await()
+				// Recreate periodic workers
+				workManager.enqueueUniquePeriodicWork(
+					LeanbackChannelWorker.PERIODIC_UPDATE_REQUEST_NAME,
+					ExistingPeriodicWorkPolicy.UPDATE,
+					PeriodicWorkRequestBuilder<LeanbackChannelWorker>(1, TimeUnit.HOURS)
+						.setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.MINUTES)
+						.build()
+				).await()
+			}
 		}
 
 		// Update WebSockets
-		launch { socketListener.updateSession() }
+		appScope.launch {
+			val socketListener by inject<SocketHandler>()
+			socketListener.updateSession()
+		}
 
 		// Refresh the Plume launcher feed (custom API 22 provider, separate from
 		// the Leanback worker above which stays untouched for API 26+). Best
 		// effort: a failure here must never break session startup.
-		launch {
+		appScope.launch {
 			runCatching {
 				val plumeContinueSyncer by inject<PlumeContinueSyncer>()
 				plumeContinueSyncer.sync()

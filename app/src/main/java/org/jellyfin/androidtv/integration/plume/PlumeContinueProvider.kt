@@ -13,6 +13,7 @@ import org.jellyfin.androidtv.util.sdk.isUsable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
@@ -33,8 +34,9 @@ import java.io.FileNotFoundException
  * `query()` only reads the private local cache written by [PlumeContinueSyncer]:
  * it never touches the network. When the current session belongs
  * to another server/user, the cache is cleared and an empty cursor returned;
- * while a session restore may still be in flight, nothing is served but the
- * cache is left untouched.
+ * while a session restore is in flight the cached feed is served as-is, and
+ * while a session switch is in progress nothing is served but the cache is
+ * left untouched.
  * `openFile()` only serves artwork files indexed by opaque token in that cache.
  */
 class PlumeContinueProvider : ContentProvider(), KoinComponent {
@@ -53,7 +55,10 @@ class PlumeContinueProvider : ContentProvider(), KoinComponent {
 		/** Session is definitely absent, unusable, or belongs to another server/user. */
 		INVALID,
 
-		/** Session state cannot be determined yet (still restoring, or Koin unavailable). */
+		/** Session restore is in flight: serve the on-disk cache as-is. */
+		RESTORING,
+
+		/** Session state cannot be determined yet (switching session, or Koin unavailable). */
 		UNKNOWN,
 	}
 
@@ -90,7 +95,7 @@ class PlumeContinueProvider : ContentProvider(), KoinComponent {
 				emptyList()
 			}
 
-			SessionState.VALID -> when (uriMatcher.match(uri)) {
+			SessionState.VALID, SessionState.RESTORING -> when (uriMatcher.match(uri)) {
 				MATCH_WATCHLIST -> cache.watchlist
 				MATCH_CONTINUE_WATCHING -> cache.entries
 				else -> emptyList()
@@ -152,6 +157,32 @@ class PlumeContinueProvider : ContentProvider(), KoinComponent {
 					}
 			}
 		}
+
+		// If the one-shot restore at process start failed (e.g. the provider process
+		// was spawned by a launcher query before the network/server was reachable),
+		// the session stays null forever and the collector above never emits. Retry
+		// the restore periodically while a cached feed expects a session, so the
+		// feed recovers on its own once the network/server is back.
+		providerScope.launch {
+			// Start the interval now so we don't duplicate the one-shot restore
+			// that SessionInitializer runs at process start.
+			var lastRestoreAttempt = System.currentTimeMillis()
+			while (true) {
+				val now = System.currentTimeMillis()
+				if (now - lastRestoreAttempt >= RESTORE_RETRY_INTERVAL_MS) {
+					lastRestoreAttempt = now
+					runCatching {
+						if (sessionRepository.state.value == SessionRepositoryState.READY &&
+							sessionRepository.currentSession.value == null &&
+							store.load().sessionKey != null
+						) {
+							sessionRepository.restoreSession(destroyOnly = false)
+						}
+					}
+				}
+				delay(RESTORE_POLL_MS)
+			}
+		}
 	}
 
 	private fun notifyChanged() {
@@ -163,10 +194,11 @@ class PlumeContinueProvider : ContentProvider(), KoinComponent {
 	private fun sessionState(cache: PlumeCacheFile): SessionState = runCatching {
 		val session = sessionRepository.currentSession.value
 		when {
+			sessionRepository.state.value == SessionRepositoryState.RESTORING_SESSION -> SessionState.RESTORING
 			sessionRepository.state.value != SessionRepositoryState.READY -> SessionState.UNKNOWN
-			// No usable session yet: if a cache exists it may belong to the session still
-			// being restored (state defaults to READY with a null session in the startup
-			// race window) — serve nothing, but never wipe it as if logged out.
+			// No usable session yet: if a cache exists it may belong to a session that
+			// failed to restore (or is about to be retried) — serve nothing, but never
+			// wipe it as if logged out.
 			session == null || !api.isUsable ->
 				if (cache.sessionKey != null) SessionState.UNKNOWN else SessionState.INVALID
 			cache.sessionKey != null && cache.sessionKey != "${session.serverId}:${session.userId}" ->
@@ -180,6 +212,9 @@ class PlumeContinueProvider : ContentProvider(), KoinComponent {
 		private const val MATCH_CONTINUE_WATCHING = 1
 		private const val MATCH_ARTWORK = 2
 		private const val MATCH_WATCHLIST = 3
+
+		private const val RESTORE_POLL_MS = 2_000L
+		private const val RESTORE_RETRY_INTERVAL_MS = 15_000L
 
 		private val uriMatcher = UriMatcher(UriMatcher.NO_MATCH).apply {
 			addURI(PlumeContract.AUTHORITY, PlumeContract.PATH_CONTINUE_WATCHING, MATCH_CONTINUE_WATCHING)

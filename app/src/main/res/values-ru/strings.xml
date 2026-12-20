@@ -461,12 +461,9 @@
     <string name="item_delete_confirm_message">Вы уверенны, что хотите удалить это с сервера\? Это действие невозможно отменить.</string>
     <string name="pref_enable_media_management_description">Показывать возможности управления медиа во время навигации</string>
     <string name="lbl_latest_in">Недавно добавлено в %1$s</string>
-    <string name="pref_screensaver_inapp_enabled_description">Показывать заставку Jellyfin при открытом приложении</string>
     <string name="lbl_album_artists">Исполнители альбома</string>
     <string name="enable_reactive_homepage">Включить реактивную домашнюю страницу</string>
     <string name="not_set">Не задано</string>
-    <string name="pref_screensaver">Заставка</string>
-    <string name="pref_screensaver_inapp_enabled">Использовать заставку приложения</string>
     <plurals name="hours">
         <item quantity="one">%1$s час</item>
         <item quantity="few">%1$s часа</item>
@@ -485,7 +482,6 @@
         <item quantity="many">%1$s дорожек</item>
         <item quantity="other">%1$s дорожек</item>
     </plurals>
-    <string name="pref_screensaver_inapp_timeout">Запускать заставку после</string>
     <plurals name="seconds">
         <item quantity="one">%1$s секунда</item>
         <item quantity="few">%1$s секунды</item>
@@ -515,13 +511,6 @@
     <string name="person_birthday_and_age">Родился %1$s (%2$d)</string>
     <string name="clear_image_cache_content">Используется: %1$s</string>
     <string name="lbl_hide_watched_checkmark">Когда остаются эпизоды</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Отключить максимум</string>
-    <string name="pref_screensaver_ageratingmax">Максимальный возрастной рейтинг</string>
-    <string name="pref_screensaver_ageratingmax_zero">Все возрасты</string>
-    <string name="pref_screensaver_ageratingmax_entry">До %1$d лет</string>
-    <string name="pref_screensaver_ageratingrequired_title">Требуется возрастной рейтинг</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Показывать только товары с установленным возрастным рейтингом</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Показать все товары</string>
     <string name="lbl_runtime">Среда выполнения</string>
     <string name="lbl_subtitle_background_color">Цвет фона субтитров</string>
     <string name="lbl_subtitle_text_color">Цвет текста субтитров</string>

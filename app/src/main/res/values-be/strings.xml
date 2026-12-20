@@ -197,9 +197,7 @@
     <string name="license_repository">Сховішча</string>
     <string name="photos">Фатаграфіі</string>
     <string name="ac3">DD</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Паказваюцца толькі элементы з усталяваным узроставым рэйтынгам</string>
     <string name="random">Выпадковы</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Паказаць ўсе элементы</string>
     <plurals name="items">
         <item quantity="one">%1$s элемент</item>
         <item quantity="few">%1$s элемента</item>
@@ -443,7 +441,6 @@
     <string name="home_section_next_up">Наступны</string>
     <string name="pref_playback_description">Відэа, субтытры, тэлеканалы, наступны</string>
     <string name="pref_refresh_rate_scale_on_device">Масштабаванне на прыладзе</string>
-    <string name="pref_screensaver">Застаўка</string>
     <string name="lbl_recent_recordings">Апошнія запісы</string>
     <string name="lbl_sort_by">Сартаваць па</string>
     <string name="lbl_on_schedule">Па раскладзе</string>
@@ -505,8 +502,6 @@
     <string name="lbl_refresh_switching">Пераключэнне частоты абнаўлення</string>
     <string name="pref_refresh_rate_scale_on_tv">Масштабаванне на тэлевізары</string>
     <string name="action_connect">Падлучыцца</string>
-    <string name="pref_screensaver_inapp_enabled">Выкарыстаць убудаваную застаўку</string>
-    <string name="pref_screensaver_inapp_timeout">Запусціць застаўку пасля</string>
     <string name="lbl_new_episodes">Новыя эпізоды</string>
     <string name="lbl_premieres">Прэм\'еры</string>
     <string name="lbl_hide_unwatched_count">Калі элемент перагледжаны</string>
@@ -559,12 +554,6 @@
     <string name="all_channels">Усе каналы</string>
     <string name="lbl_resume_preroll">Перайдзіце назад, перш чым працягнуць прагляд</string>
     <string name="pref_app_theme">Тэма прыкладання</string>
-    <string name="pref_screensaver_ageratingmax">Максімальны ўзроставы рэйтынг</string>
-    <string name="pref_screensaver_ageratingmax_zero">Усе ўзросты</string>
-    <string name="pref_screensaver_ageratingmax_entry">Узрост да %1$d</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Адключыць максімум</string>
-    <string name="pref_screensaver_ageratingrequired_title">Патрабуецца ўзроставы рэйтынг</string>
-    <string name="pref_screensaver_inapp_enabled_description">Паказаць застаўку Jellyfin, калі праграма адкрыта</string>
     <string name="runtime_hours_minutes">%1$dг %2$dхв</string>
     <string name="lbl_exit">Выхад</string>
     <string name="lbl_subtitle_text_color">Колер тэксту субтытраў</string>

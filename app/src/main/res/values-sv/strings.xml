@@ -455,7 +455,6 @@
     <string name="app_notification_beta">Appen uppdaterades till %1$s
 \nTack för att du deltar i Jellyfins beta program.</string>
     <string name="lbl_album_artists">Albumartist</string>
-    <string name="pref_screensaver">Skärmsläckare</string>
     <plurals name="hours">
         <item quantity="one">%1$s timme</item>
         <item quantity="other">%1$s timmar</item>
@@ -468,9 +467,6 @@
     <string name="item_delete_confirm_title">Ta bort objekt</string>
     <string name="pref_enable_media_management_description">Visa inställningar för mediahantering under bläddring</string>
     <string name="item_delete_confirm_message">Är du säker på att du vill ta bort denna från servern\? Det går inte att ångra.</string>
-    <string name="pref_screensaver_inapp_enabled">Använd appens skärmsläckare</string>
-    <string name="pref_screensaver_inapp_enabled_description">Visa Jellyfins skärmsläckare när appen är öppen</string>
-    <string name="pref_screensaver_inapp_timeout">Starta skärmsläckaren efter</string>
     <plurals name="seconds">
         <item quantity="one">%1$s sekund</item>
         <item quantity="other">%1$s sekunder</item>
@@ -514,7 +510,6 @@
         <item quantity="one">%1$s album</item>
         <item quantity="other">%1$s Album</item>
     </plurals>
-    <string name="pref_screensaver_ageratingmax_zero">Alla åldrar</string>
     <plurals name="movies">
         <item quantity="one">%1$s Film</item>
         <item quantity="other">%1$s Filmer</item>
@@ -526,16 +521,10 @@
     <string name="dolby_atmos">Dolby Atmos</string>
     <string name="dts_hd">DTS:HD</string>
     <string name="clear_image_cache_content">Använt: %1$s</string>
-    <string name="pref_screensaver_ageratingmax">Maximal åldersgräns</string>
-    <string name="pref_screensaver_ageratingmax_entry">Upp till %1$d års ålder</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Inaktivera maxålder</string>
-    <string name="pref_screensaver_ageratingrequired_title">Kräv åldersbegränsning</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Visa all titlar</string>
     <plurals name="items">
         <item quantity="one">%1$s titel</item>
         <item quantity="other">%1$s titlar</item>
     </plurals>
-    <string name="pref_screensaver_ageratingrequired_enabled">Visa bara de titlar som har åldersbegränsning</string>
     <string name="pref_playback_advanced">Avancerade uppspelningsinställningar</string>
     <string name="past_week">Förra veckan</string>
     <string name="scheduled_in_next_24_hours">Schemalagd för de senaste 24 timmarna</string>

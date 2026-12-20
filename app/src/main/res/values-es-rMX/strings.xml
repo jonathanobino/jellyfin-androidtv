@@ -457,10 +457,7 @@
     <string name="color_blue">Azul</string>
     <string name="color_cyan">Cian</string>
     <string name="item_delete_confirm_message">¿Está seguro que quiere eliminar este elemento del servidor? Esta acción no puede ser deshecha.</string>
-    <string name="pref_screensaver_inapp_enabled">Usar salvapantallas integrado</string>
     <string name="lbl_album_artists">Artistas del álbum</string>
-    <string name="pref_screensaver_inapp_timeout">Iniciar el salvapantallas después de</string>
-    <string name="pref_screensaver_ageratingmax_unlimited">Deshabilitar máximo</string>
     <string name="enable_reactive_homepage">Habilitar página de inicio reactiva</string>
     <string name="disable_ui_mode_warning">Deshabilitar advertencia del tipo del dispositivo</string>
     <string name="channels">Canales</string>
@@ -471,8 +468,6 @@
     <string name="eac3">Dolby Digital+</string>
     <string name="random">Aleatorio</string>
     <string name="pref_playback_advanced">Ajustes avanzados de reproducción</string>
-    <string name="pref_screensaver_ageratingrequired_title">Requerir clasificación por edad</string>
-    <string name="pref_screensaver_ageratingrequired_enabled">Solo enseñar contenido con clasificación por edad</string>
     <string name="all_channels">Todos los canales</string>
     <string name="scheduled_in_next_24_hours">Programado en las próximas 24 horas</string>
     <plurals name="tv_series">
@@ -526,16 +521,13 @@
     <string name="color_green">Verde</string>
     <string name="pref_enable_media_management">Habilitar administración de medios</string>
     <string name="pref_enable_media_management_description">Mostrar opción para administrar los medios mientras navega</string>
-    <string name="pref_screensaver_inapp_enabled_description">Mostrar el salvapantallas de Jellyfin mientras la aplicación está abierta</string>
     <string name="clear_image_cache_content">Utilizado: %1$s</string>
     <string name="unreleased">Sin estrenar</string>
-    <string name="pref_screensaver_ageratingrequired_disabled">Mostrando todos los elementos</string>
     <string name="current_queue">Cola actual</string>
     <string name="past_24_hours">Últimas 24 horas</string>
     <string name="lbl_home">Inicio</string>
     <string name="dts_hd">DTS:HD</string>
     <string name="lbl_runtime">Duración</string>
-    <string name="pref_screensaver">Salvapantallas</string>
     <string name="photo_albums">Álbumes de fotos</string>
     <string name="photos">Fotos</string>
     <string name="dolby_atmos">Dolby Atmos</string>
@@ -546,9 +538,6 @@
         <item quantity="other">%1$s pistas</item>
     </plurals>
     <string name="clear_image_cache">Limpiar caché de imágenes</string>
-    <string name="pref_screensaver_ageratingmax">Clasificación por edad máxima</string>
-    <string name="pref_screensaver_ageratingmax_zero">Todas las edades</string>
-    <string name="pref_screensaver_ageratingmax_entry">Hasta los %1$d años</string>
     <string name="color_red">Rojo</string>
     <string name="item_deleted">%1$s eliminado</string>
     <string name="app_notification_beta">Aplicación actualizada a la versión %1$s
