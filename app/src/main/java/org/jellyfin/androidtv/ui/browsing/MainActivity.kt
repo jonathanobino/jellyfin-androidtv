@@ -1,7 +1,6 @@
 package org.jellyfin.androidtv.ui.browsing
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -11,8 +10,6 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -20,7 +17,6 @@ import kotlinx.coroutines.launch
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.databinding.ActivityMainBinding
-import org.jellyfin.androidtv.integration.LeanbackChannelWorker
 import org.jellyfin.androidtv.preference.UserPreferences
 import org.jellyfin.androidtv.preference.constant.InterfaceMode
 import org.jellyfin.androidtv.ui.InteractionTrackerViewModel
@@ -39,7 +35,6 @@ class MainActivity : FragmentActivity() {
 	private val userRepository by inject<UserRepository>()
 	private val preferences by inject<UserPreferences>()
 	private val interactionTrackerViewModel by viewModel<InteractionTrackerViewModel>()
-	private val workManager by inject<WorkManager>()
 
 	private lateinit var binding: ActivityMainBinding
 	private var interfaceMode: InterfaceMode? = null
@@ -105,10 +100,6 @@ class MainActivity : FragmentActivity() {
 
 	override fun onStop() {
 		super.onStop()
-
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-			workManager.enqueue(OneTimeWorkRequestBuilder<LeanbackChannelWorker>().build())
-		}
 
 		lifecycleScope.launch(Dispatchers.IO) {
 			Timber.i("MainActivity stopped")

@@ -71,5 +71,5 @@ così gli APK escono già firmati bene.
   e non va toccata: non espone il provider Plume (è nel fork lite).
 - Integrazione Plume: provider in `integration/plume/`
   (`v1/continue_watching` + `v1/watchlist` dai favoriti). Il vecchio
-  `LeanbackChannelWorker`/`TvContract` resta per i device API 26+; sulla Tank
-  (API 22) quel percorso non esiste.
+  `LeanbackChannelWorker`/`TvContract`/WorkManager è stato rimosso dal fork
+  lite: sulla Tank (API 22) quel percorso non veniva usato.

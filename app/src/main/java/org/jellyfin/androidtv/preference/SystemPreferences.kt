@@ -56,16 +56,5 @@ class SystemPreferences(context: Context) : SharedPreferenceStore(
 		 * Stores whether the sports filter is active in the channel guide or not
 		 */
 		val liveTvGuideFilterSports = booleanPreference("guide_filter_sports", false)
-
-		// Other persistent variables
-		/**
-		 * The version name for the latest dismissed beta notification or empty if none.
-		 */
-		val dismissedBetaNotificationVersion = stringPreference("dismissed_beta_notification_version", "")
-
-		/**
-		 * Whether to disable the "UI mode" warning that shows when using the app on non TV devices.
-		 */
-		val disableUiModeWarning = booleanPreference("disable_ui_mode_warning", false)
 	}
 }

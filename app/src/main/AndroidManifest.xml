@@ -79,11 +79,6 @@
             <meta-data
                 android:name="org.jellyfin.androidtv.SessionInitializer"
                 android:value="androidx.startup" />
-            <!-- WorkManager is initialized lazily on first use (see AndroidModule):
-                 the default initializer opens its Room database during process startup. -->
-            <meta-data
-                android:name="androidx.work.WorkManagerInitializer"
-                tools:node="remove" />
         </provider>
 
         <provider

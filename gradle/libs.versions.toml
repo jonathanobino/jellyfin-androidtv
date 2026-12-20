@@ -1,7 +1,6 @@
 [versions]
 aboutlibraries = "12.2.4"
 accompanist = "0.37.3"
-acra = "5.13.1"
 android-compileSdk = "36"
 android-desugar = "2.1.5"
 android-gradle = "8.11.1"
@@ -21,9 +20,7 @@ androidx-media3 = "1.8.0"
 androidx-preference = "1.2.1"
 androidx-recyclerview = "1.4.0"
 androidx-startup = "1.2.0"
-androidx-tvprovider = "1.1.0"
 androidx-window = "1.4.0"
-androidx-work = "2.10.5"
 coil = "3.3.0"
 detekt = "1.23.8"
 java-jdk = "21"
@@ -79,15 +76,12 @@ androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmode
 androidx-preference = { module = "androidx.preference:preference-ktx", version.ref = "androidx-preference" }
 androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidx-recyclerview" }
 androidx-startup = { module = "androidx.startup:startup-runtime", version.ref = "androidx-startup" }
-androidx-tvprovider = { module = "androidx.tvprovider:tvprovider", version.ref = "androidx-tvprovider" }
 androidx-window = { module = "androidx.window:window", version.ref = "androidx-window" }
-androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "androidx-work" }
 
 # Dependency Injection
 koin-android-compat = { module = "io.insert-koin:koin-android-compat", version.ref = "koin" }
 koin-android-core = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin-compose" }
-koin-androidx-workmanager = { module = "io.insert-koin:koin-androidx-workmanager", version.ref = "koin" }
 
 # Media players
 androidx-media3-datasource-okhttp = { module = "androidx.media3:media3-datasource-okhttp", version.ref = "androidx-media3" }
@@ -108,10 +102,6 @@ coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version
 coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
 coil-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coil" }
 
-# Crash Reporting
-acra-core = { module = "ch.acra:acra-core", version.ref = "acra" }
-acra-toast = { module = "ch.acra:acra-toast", version.ref = "acra" }
-
 # Libraries
 aboutlibraries = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutlibraries" }
 
@@ -128,10 +118,6 @@ kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref =
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 
 [bundles]
-acra = [
-    "acra-core",
-    "acra-toast",
-]
 androidx-lifecycle = [
     "androidx-lifecycle-process",
     "androidx-lifecycle-runtime",
@@ -148,7 +134,6 @@ coil = [
 koin = [
     "koin-android-compat",
     "koin-android-core",
-    "koin-androidx-workmanager",
     "koin-androidx-compose",
 ]
 markwon = [

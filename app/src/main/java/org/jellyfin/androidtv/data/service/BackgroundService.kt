@@ -9,9 +9,9 @@ import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jellyfin.androidtv.auth.model.Server
 import org.jellyfin.androidtv.preference.UserPreferences
@@ -22,10 +22,7 @@ import org.jellyfin.sdk.Jellyfin
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.model.api.BaseItemDto
-import java.time.Instant
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 class BackgroundService(
 	private val context: Context,
@@ -35,19 +32,14 @@ class BackgroundService(
 	private val imageLoader: ImageLoader,
 ) {
 	companion object {
-		val SLIDESHOW_DURATION = 30.seconds
 		val TRANSITION_DURATION = 800.milliseconds
 	}
 
 	// Async
 	private val scope = MainScope()
 	private var loadBackgroundsJob: Job? = null
-	private var updateBackgroundTimerJob: Job? = null
-	private var lastBackgroundTimerUpdate = 0L
 
 	// Current background data
-	private var _backgrounds = emptyList<ImageBitmap>()
-	private var _currentIndex = 0
 	private var _currentBackground = MutableStateFlow<ImageBitmap?>(null)
 	private var _blurBackground = MutableStateFlow(false)
 	private var _enabled = MutableStateFlow(true)
@@ -56,7 +48,7 @@ class BackgroundService(
 	val enabled get() = _enabled.asStateFlow()
 
 	/**
-	 * Use all available backdrops from [baseItem] as background.
+	 * Use the first available backdrop from [baseItem] as background.
 	 */
 	fun setBackground(baseItem: BaseItemDto?) {
 		// Check if item is set and backgrounds are enabled
@@ -66,7 +58,7 @@ class BackgroundService(
 		// Enable blur for backdrops
 		_blurBackground.value = true
 
-		// Get all backdrop urls
+		// Get backdrop urls
 		val backdropUrls = (baseItem.itemBackdropImages + baseItem.parentBackdropImages)
 			.map { it.getUrl(api) }
 			.toSet()
@@ -97,7 +89,7 @@ class BackgroundService(
 	}
 
 	private fun loadBackgrounds(backdropUrls: Set<String>) {
-		if (backdropUrls.isEmpty()) return clearBackgrounds()
+		val url = backdropUrls.firstOrNull() ?: return clearBackgrounds()
 
 		// Re-enable backgrounds if disabled
 		_enabled.value = true
@@ -105,17 +97,13 @@ class BackgroundService(
 		// Cancel current loading job
 		loadBackgroundsJob?.cancel()
 		loadBackgroundsJob = scope.launch(Dispatchers.IO) {
-			_backgrounds = backdropUrls.mapNotNull { url ->
-				// Decode at reduced size: the backdrop is shown blurred/full-screen,
-				// so a 960x540 bitmap looks the same for a fraction of the memory.
-				imageLoader.execute(
-					request = ImageRequest.Builder(context).data(url).size(960, 540).build()
-				).image?.toBitmap()?.asImageBitmap()
-			}
+			// Decode at reduced size: the backdrop is shown blurred/full-screen,
+			// so a 960x540 bitmap looks the same for a fraction of the memory.
+			val bitmap = imageLoader.execute(
+				request = ImageRequest.Builder(context).data(url).size(960, 540).build()
+			).image?.toBitmap()?.asImageBitmap()
 
-			// Go to first background
-			_currentIndex = 0
-			update()
+			if (isActive) _currentBackground.value = bitmap
 		}
 	}
 
@@ -125,10 +113,9 @@ class BackgroundService(
 		// Re-enable backgrounds if disabled
 		_enabled.value = true
 
-		if (_backgrounds.isEmpty()) return
+		if (_currentBackground.value == null) return
 
-		_backgrounds = emptyList()
-		update()
+		_currentBackground.value = null
 	}
 
 	/**
@@ -136,34 +123,5 @@ class BackgroundService(
 	 */
 	fun disable() {
 		_enabled.value = false
-	}
-
-	internal fun update() {
-		val now = Instant.now().toEpochMilli()
-		if (lastBackgroundTimerUpdate > now - TRANSITION_DURATION.inWholeMilliseconds)
-			return setTimer((lastBackgroundTimerUpdate - now).milliseconds + TRANSITION_DURATION, false)
-
-		lastBackgroundTimerUpdate = now
-
-		// Get next background to show
-		if (_currentIndex >= _backgrounds.size) _currentIndex = 0
-
-		// Set background
-		_currentBackground.value = _backgrounds.getOrNull(_currentIndex)
-
-		// Set timer for next background
-		if (_backgrounds.size > 1) setTimer()
-		else updateBackgroundTimerJob?.cancel()
-	}
-
-	private fun setTimer(updateDelay: Duration = SLIDESHOW_DURATION, increaseIndex: Boolean = true) {
-		updateBackgroundTimerJob?.cancel()
-		updateBackgroundTimerJob = scope.launch {
-			delay(updateDelay)
-
-			if (increaseIndex) _currentIndex++
-
-			update()
-		}
 	}
 }

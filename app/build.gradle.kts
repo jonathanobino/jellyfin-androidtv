@@ -140,10 +140,8 @@ dependencies {
 	implementation(libs.androidx.leanback.preference)
 	implementation(libs.androidx.preference)
 	implementation(libs.androidx.appcompat)
-	implementation(libs.androidx.tvprovider)
 	implementation(libs.androidx.constraintlayout)
 	implementation(libs.androidx.recyclerview)
-	implementation(libs.androidx.work.runtime)
 	implementation(libs.bundles.androidx.lifecycle)
 	implementation(libs.androidx.window)
 	implementation(libs.androidx.cardview)
@@ -168,9 +166,6 @@ dependencies {
 
 	// Image utility
 	implementation(libs.bundles.coil)
-
-	// Crash Reporting
-	implementation(libs.bundles.acra)
 
 	// Licenses
 	implementation(libs.aboutlibraries)
