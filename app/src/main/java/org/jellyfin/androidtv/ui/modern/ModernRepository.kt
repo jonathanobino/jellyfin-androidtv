@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.serialization.Serializable
 import org.jellyfin.androidtv.constant.HomeSectionType
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.sdk.api.client.exception.ApiClientException
@@ -29,7 +30,9 @@ import org.jellyfin.sdk.model.api.MediaType
 import org.jellyfin.sdk.model.api.SortOrder
 import java.util.UUID
 
+@Serializable
 internal data class ModernRow(val title: String, val items: List<BaseItemDto>, val libraries: Boolean = false, val key: String = title)
+@Serializable
 internal data class ModernHomeUpdate(val section: Int, val index: Int = 0, val row: ModernRow? = null, val failed: Boolean = false)
 internal data class ModernData(
 	val rows: List<ModernRow> = emptyList(),
@@ -48,23 +51,49 @@ internal class ModernRepository(
 	private val preferences: UserSettingPreferences,
 	private val views: UserViewsRepository,
 	private val users: UserRepository,
+	private val cache: ModernHomeCache? = null,
 	private val label: (Int) -> String,
 ) {
 	private companion object {
 		const val HOME_ROW_LIMIT = 20
+		val HOME_LIBRARY_TYPES = setOf(CollectionType.MOVIES, CollectionType.TVSHOWS)
 	}
+
+	private fun sessionCacheKey(): String? = runCatching {
+		val token = api.accessToken ?: return null
+		val baseUrl = api.baseUrl ?: ""
+		"$baseUrl:$token"
+	}.getOrNull()
 
 	fun home() = channelFlow {
 		val sections = preferences.activeHomesections.distinct()
+		val homeCache = cache
+		val cacheKey = homeCache?.let { sessionCacheKey() }
+		val cached = if (homeCache != null && cacheKey != null) homeCache.load(cacheKey) else null
+		cached?.updates?.forEach { update -> send(update) }
+
+		val completedUpdates = mutableListOf<ModernHomeUpdate>()
 		supervisorScope {
 			val needsLibraries = sections.any { it in setOf(HomeSectionType.LIBRARY_BUTTONS, HomeSectionType.LIBRARY_TILES_SMALL, HomeSectionType.LATEST_MEDIA) }
 			val libraries = if (needsLibraries) async {
-				views.views.first().filter { it.collectionType in setOf(CollectionType.MOVIES, CollectionType.TVSHOWS) }
+				if (cached != null && cached.libraries.isNotEmpty()) {
+					launch {
+						runCatching {
+							val fresh = views.views.first().filter { it.collectionType in HOME_LIBRARY_TYPES }
+							if (homeCache != null && cacheKey != null) homeCache.saveLibraries(cacheKey, fresh)
+						}
+					}
+					cached.libraries.filter { it.collectionType in HOME_LIBRARY_TYPES }
+				} else {
+					views.views.first().filter { it.collectionType in HOME_LIBRARY_TYPES }
+				}
 			} else null
 			val latestRequests = Semaphore(3)
 			suspend fun row(section: Int, index: Int = 0, load: suspend () -> ModernRow) {
 				try {
-					send(ModernHomeUpdate(section, index, load().copy(key = "$section:$index")))
+					val update = ModernHomeUpdate(section, index, load().copy(key = "$section:$index"))
+					completedUpdates += update
+					send(update)
 				} catch (error: CancellationException) {
 					throw error
 				} catch (error: Exception) {
@@ -99,12 +128,13 @@ internal class ModernRepository(
 								limit = HOME_ROW_LIMIT, imageTypeLimit = 1, fields = ItemRepository.browseFields, enableResumable = false,
 							).content.items)
 							HomeSectionType.LIBRARY_BUTTONS, HomeSectionType.LIBRARY_TILES_SMALL -> ModernRow(label(org.jellyfin.androidtv.R.string.lbl_my_media), libraries!!.await(), true)
-							else -> ModernRow("", emptyList()) // Unsupported sections remain in classic mode.
+							else -> ModernRow("", emptyList())
 						}
 					}
 				}
 			}
 		}
+		if (homeCache != null && cacheKey != null) homeCache.saveUpdates(cacheKey, completedUpdates)
 	}
 
 	suspend fun browse(kind: String, id: UUID?, query: String, genre: String?, newest: Boolean, start: Int, limit: Int): ModernData {

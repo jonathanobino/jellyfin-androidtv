@@ -15,6 +15,11 @@ android {
 		minSdk = libs.versions.android.minSdk.get().toInt()
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
 
+		// Target device is the Fire TV Stick (AFTT, armeabi-v7a): ship only its ABI.
+		ndk {
+			abiFilters.add("armeabi-v7a")
+		}
+
 		// Release version
 		applicationId = "org.jellyfin.androidtv.lite"
 		versionName = project.getVersionName()

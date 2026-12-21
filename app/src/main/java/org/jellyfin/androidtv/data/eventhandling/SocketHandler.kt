@@ -233,7 +233,7 @@ class SocketHandler(
 				itemLauncher.launchUserView(item)
 			}
 
-			else -> navigationRepository.navigate(Destinations.itemDetails(itemId))
+			else -> navigationRepository.navigate(Destinations.modernDetail(itemId))
 		}
 	}
 

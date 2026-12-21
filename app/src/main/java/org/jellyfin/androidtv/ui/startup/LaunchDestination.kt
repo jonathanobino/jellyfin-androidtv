@@ -51,7 +51,7 @@ internal suspend fun resolveLaunchDestination(
 			Timber.w(throwable, "Failed to retrieve item $itemId from server.")
 		}.getOrNull()
 		// Other item is requested
-		itemId != null -> Destinations.itemDetails(itemId)
+		itemId != null -> Destinations.modernDetail(itemId)
 		// No destination requested, use default
 		else -> null
 	}

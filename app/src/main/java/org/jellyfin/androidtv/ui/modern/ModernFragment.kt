@@ -37,7 +37,7 @@ class ModernFragment : Fragment() {
 		object : ViewModelProvider.Factory {
 			@Suppress("UNCHECKED_CAST")
 			override fun <T : ViewModel> create(modelClass: Class<T>): T = ModernViewModel(
-				ModernRepository(api, sections, views, users, requireContext().applicationContext::getString), api,
+				ModernRepository(api, sections, views, users, label = requireContext().applicationContext::getString), api,
 				arguments?.getString("kind") ?: "home", arguments?.getString("id")?.let(UUID::fromString),
 			) as T
 		}

@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import androidx.activity.OnBackPressedCallback
-import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -23,10 +22,7 @@ import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.SessionRepositoryState
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.databinding.ActivityMainBinding
-import org.jellyfin.androidtv.preference.UserPreferences
-import org.jellyfin.androidtv.preference.constant.InterfaceMode
 import org.jellyfin.androidtv.ui.InteractionTrackerViewModel
-import org.jellyfin.androidtv.ui.background.AppBackground
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
 import org.jellyfin.androidtv.ui.navigation.NavigationAction
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
@@ -47,14 +43,11 @@ class MainActivity : FragmentActivity() {
 	private val navigationRepository by inject<NavigationRepository>()
 	private val sessionRepository by inject<SessionRepository>()
 	private val userRepository by inject<UserRepository>()
-	private val preferences by inject<UserPreferences>()
 	private val api by inject<ApiClient>()
 	private val itemLauncher by inject<ItemLauncher>()
 	private val interactionTrackerViewModel by viewModel<InteractionTrackerViewModel>()
 
 	private lateinit var binding: ActivityMainBinding
-	private var interfaceMode: InterfaceMode? = null
-	private var backgroundView: ComposeView? = null
 	private var contentStarted = false
 
 	private val backPressedCallback = object : OnBackPressedCallback(false) {
@@ -68,13 +61,10 @@ class MainActivity : FragmentActivity() {
 
 		super.onCreate(savedInstanceState)
 
-		interfaceMode = preferences[UserPreferences.interfaceMode]
-
 		onBackPressedDispatcher.addCallback(this, backPressedCallback)
 
 		binding = ActivityMainBinding.inflate(layoutInflater)
 		setContentView(binding.root)
-		applyBackgroundMode(interfaceMode!!)
 
 		val launchedFromStartup = savedInstanceState != null ||
 			intent.getBooleanExtra(EXTRA_FROM_STARTUP, false)
@@ -124,21 +114,6 @@ class MainActivity : FragmentActivity() {
 			}.launchIn(lifecycleScope)
 	}
 
-	private fun applyBackgroundMode(mode: InterfaceMode) {
-		if (mode == InterfaceMode.CLASSIC) {
-			val existing = backgroundView
-			if (existing == null) {
-				val composeView = binding.backgroundStub.inflate() as ComposeView
-				composeView.setContent { AppBackground() }
-				backgroundView = composeView
-			} else {
-				existing.visibility = View.VISIBLE
-			}
-		} else {
-			backgroundView?.visibility = View.GONE
-		}
-	}
-
 	private fun openStartupForLogin() {
 		val startupIntent = Intent(this, StartupActivity::class.java).apply {
 			action = intent.action
@@ -156,15 +131,6 @@ class MainActivity : FragmentActivity() {
 
 		if (!contentStarted) return
 		if (!validateAuthentication()) return
-
-		val currentInterfaceMode = preferences[UserPreferences.interfaceMode]
-		if (interfaceMode != currentInterfaceMode) {
-			interfaceMode = currentInterfaceMode
-			applyBackgroundMode(currentInterfaceMode)
-			// Recreate the root fragment so the new layout is composed from scratch instead
-			// of swapping nested AndroidFragments in a fragment that is being destroyed.
-			navigationRepository.reset(clearHistory = true)
-		}
 	}
 
 	override fun onNewIntent(intent: Intent) {

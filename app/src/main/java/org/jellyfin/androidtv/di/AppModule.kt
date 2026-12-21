@@ -29,6 +29,7 @@ import org.jellyfin.androidtv.integration.plume.PlumeContinueStore
 import org.jellyfin.androidtv.integration.plume.PlumeContinueSyncer
 import org.jellyfin.androidtv.ui.InteractionTrackerViewModel
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
+import org.jellyfin.androidtv.ui.modern.ModernHomeCache
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.navigation.NavigationRepositoryImpl
@@ -147,6 +148,7 @@ val appModule = module {
 	viewModel { SearchViewModel(get()) }
 
 	single { BackgroundService(get(), get(), get(), get(), get()) }
+	single { ModernHomeCache(androidContext()) }
 
 	single { MarkdownRenderer(get()) }
 	single { ItemLauncher() }
