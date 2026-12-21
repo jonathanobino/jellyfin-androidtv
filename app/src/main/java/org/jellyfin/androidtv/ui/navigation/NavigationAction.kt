@@ -15,6 +15,13 @@ sealed interface NavigationAction {
 	) : NavigationAction
 
 	/**
+	 * Switch to a top-level tab, keeping its fragment state alive.
+	 */
+	data class SwitchTab(
+		val destination: Destination.Fragment,
+	) : NavigationAction
+
+	/**
 	 * Go back to the previous fragment manager state.
 	 */
 	data object GoBack : NavigationAction

@@ -172,6 +172,7 @@ class MainActivity : FragmentActivity() {
 
 		when (action) {
 			is NavigationAction.NavigateFragment -> binding.contentView.navigate(action)
+			is NavigationAction.SwitchTab -> binding.contentView.switchTab(action.destination)
 			NavigationAction.GoBack -> binding.contentView.goBack()
 
 			NavigationAction.Nothing -> Unit

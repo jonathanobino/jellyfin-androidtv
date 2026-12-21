@@ -312,6 +312,7 @@ internal fun ModernScreen(model: ModernViewModel) {
 		}
 	}
 	fun open(kind: String, id: String? = null) { navigation.navigate(fragmentDestination<ModernFragment>("kind" to kind, "id" to id)) }
+	fun openTab(kind: String) { navigation.selectTab(fragmentDestination<ModernFragment>("kind" to kind)) }
 	fun openItem(item: BaseItemDto, library: Boolean = false) { open(if (library) "library" else "detail", item.id.toString()) }
 
 	DisposableEffect(owner, backgrounds) {
@@ -380,7 +381,7 @@ internal fun ModernScreen(model: ModernViewModel) {
 		Box(Modifier.fillMaxSize().background(Canvas)) {
 			if (model.kind == "home" || model.kind == "detail") Backdrop(selected, backdrops, model.kind == "detail")
 			Column(Modifier.fillMaxSize()) {
-				ModernNav(model.kind, onHome = { navigation.reset(clearHistory = true) }, onMovies = { open("movies") }, onSeries = { open("series") }, onSearch = { open("search") })
+				ModernNav(model.kind, onHome = { navigation.selectTab(Destinations.home) }, onMovies = { openTab("movies") }, onSeries = { openTab("series") }, onSearch = { openTab("search") })
 				when (model.kind) {
 					"home" -> Column(Modifier.weight(1f).fillMaxWidth()) {
 						val rows = state.data.rows

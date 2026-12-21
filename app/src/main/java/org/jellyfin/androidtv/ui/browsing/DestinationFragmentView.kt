@@ -17,13 +17,16 @@ import androidx.fragment.app.FragmentTransaction
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.ui.home.HomeFragment
 import org.jellyfin.androidtv.ui.modern.ModernFragment
+import org.jellyfin.androidtv.ui.navigation.Destination
 import org.jellyfin.androidtv.ui.navigation.NavigationAction
 import timber.log.Timber
 import java.util.Stack
+import java.util.UUID
 
 private class HistoryEntry(
 	val name: Class<out Fragment>,
 	val arguments: Bundle = bundleOf(),
+	val tag: String = UUID.randomUUID().toString(),
 
 	var fragment: Fragment? = null,
 	var savedState: Fragment.SavedState? = null,
@@ -32,6 +35,7 @@ private class HistoryEntry(
 
 	override fun writeToParcel(dest: Parcel, flags: Int) {
 		dest.writeString(name.name)
+		dest.writeString(tag)
 		dest.writeBundle(arguments)
 		dest.writeParcelable(savedState, 0)
 	}
@@ -40,9 +44,10 @@ private class HistoryEntry(
 		@Suppress("UNCHECKED_CAST")
 		override fun createFromParcel(parcel: Parcel): HistoryEntry = HistoryEntry(
 			name = Class.forName(parcel.readString()!!) as Class<out Fragment>,
+			tag = parcel.readString()!!,
 			arguments = parcel.readBundle(this::class.java.classLoader)!!,
 			fragment = null,
-			savedState = ParcelCompat.readParcelable(parcel, this::class.java.classLoader, Fragment.SavedState::class.java)!!,
+			savedState = ParcelCompat.readParcelable(parcel, this::class.java.classLoader, Fragment.SavedState::class.java),
 		)
 
 		override fun newArray(size: Int): Array<HistoryEntry?> = arrayOfNulls(size)
@@ -54,76 +59,106 @@ class DestinationFragmentView @JvmOverloads constructor(
 	attrs: AttributeSet? = null,
 ) : FrameLayout(context, attrs) {
 	private companion object {
-		private const val FRAGMENT_TAG_CONTENT = "content"
 		private const val BUNDLE_SUPER = "super"
 		private const val BUNDLE_HISTORY = "history"
+		private val TAB_KINDS = setOf("movies", "series", "search")
 	}
 
 	private val fragmentManager by lazy {
 		FragmentManager.findFragmentManager(this)
 	}
 
-	private val container by lazy {
-		FragmentContainerView(context).also { view ->
-			view.id = R.id.container
-			addView(view)
-		}
+	private val container = FragmentContainerView(context).also { view ->
+		view.id = R.id.container
+		addView(view)
 	}
 
 	private val history = Stack<HistoryEntry>()
+	private val tabEntries = mutableMapOf<String, HistoryEntry>()
 
 	fun navigate(action: NavigationAction.NavigateFragment) {
 		val entry = HistoryEntry(action.destination.fragment.java, action.destination.arguments)
-
-		// Create the base transaction so we can mutate everything at once
 		val transaction = fragmentManager.beginTransaction()
 
 		if (action.clear) {
-			// Clear all current fragments from the history before adding the new entry
-			history.mapNotNull { it.fragment }.forEach { transaction.remove(it) }
+			removeAllFragments(transaction)
 			history.clear()
+			tabEntries.clear()
 			history.push(entry)
+			rememberTab(action.destination, entry)
 		} else if (action.replace && action.addToBackStack && history.isNotEmpty()) {
-			// Remove the top-most entry before replacing it with the next
-			val currentFragment = history[history.size - 1].fragment
-			if (currentFragment != null) transaction.remove(currentFragment)
+			val current = history[history.size - 1]
+			current.fragment?.let { fragment -> if (fragment.isAdded) transaction.remove(fragment) }
+			tabEntries.entries.removeAll { it.value === current }
 			history[history.size - 1] = entry
 		} else {
-			// Add to the end of the history
 			saveCurrentFragmentState()
 			history.push(entry)
+			rememberTab(action.destination, entry)
 		}
 
+		activateHistoryEntry(entry, transaction)
+	}
+
+	fun switchTab(destination: Destination.Fragment) {
+		val key = destinationKey(destination)
+		val entry = tabEntries.getOrPut(key) {
+			HistoryEntry(destination.fragment.java, destination.arguments)
+		}
+		if (history.size == 1 && history.last() === entry) return
+
+		val transaction = fragmentManager.beginTransaction()
+		history
+			.filter { entryInHistory ->
+				entryInHistory !== entry && tabEntries.values.none { tab -> tab === entryInHistory }
+			}
+			.forEach { stale ->
+				stale.fragment?.let { fragment -> if (fragment.isAdded) transaction.remove(fragment) }
+			}
+		history.clear()
+		history.push(entry)
 		activateHistoryEntry(entry, transaction)
 	}
 
 	fun goBack(): Boolean {
-		// Require at least 2 items (current & previous) to go back
 		if (history.size < 2) return false
 
-		// Create the base transaction so we can mutate everything at once
 		val transaction = fragmentManager.beginTransaction()
-
-		// Remove current entry
 		val currentEntry = history.pop()
+		currentEntry.fragment?.let { fragment -> if (fragment.isAdded) transaction.remove(fragment) }
+		tabEntries.entries.removeAll { it.value === currentEntry }
 
-		// Make sure to remove the associated fragment
-		val currentFragment = currentEntry.fragment
-		if (currentFragment != null) transaction.remove(currentFragment)
-
-		// Read & set previous entry
-		val entry = history.last()
-		activateHistoryEntry(entry, transaction)
-
+		activateHistoryEntry(history.last(), transaction)
 		return true
 	}
 
-	private fun saveCurrentFragmentState() {
-		if (history.isEmpty()) return
+	private fun rememberTab(destination: Destination.Fragment, entry: HistoryEntry) {
+		if (isTabDestination(destination)) tabEntries[destinationKey(destination)] = entry
+	}
 
-		// Update the top-most history entry with state from current fragment
-		val fragment = requireNotNull(fragmentManager.findFragmentByTag(FRAGMENT_TAG_CONTENT))
-		history[history.size - 1].savedState = fragmentManager.saveFragmentInstanceState(fragment)
+	private fun isTabDestination(destination: Destination.Fragment): Boolean =
+		destination.fragment == HomeFragment::class ||
+			(destination.fragment == ModernFragment::class && destination.arguments.getString("kind") in TAB_KINDS)
+
+	private fun destinationKey(destination: Destination.Fragment): String = buildString {
+		append(destination.fragment.java.name)
+		destination.arguments.keySet().sorted().forEach { key ->
+			append('|').append(key).append('=').append(destination.arguments.get(key))
+		}
+	}
+
+	private fun removeAllFragments(transaction: FragmentTransaction) {
+		(history.mapNotNull { it.fragment } + tabEntries.values.mapNotNull { it.fragment })
+			.distinct()
+			.forEach { fragment -> if (fragment.isAdded) transaction.remove(fragment) }
+	}
+
+	private fun saveCurrentFragmentState() {
+		val entry = history.lastOrNull() ?: return
+		val fragment = entry.fragment ?: return
+		runCatching {
+			fragmentManager.saveFragmentInstanceState(fragment)
+		}.getOrNull()?.let { entry.savedState = it }
 	}
 
 	@SuppressLint("CommitTransaction")
@@ -131,33 +166,33 @@ class DestinationFragmentView @JvmOverloads constructor(
 		entry: HistoryEntry,
 		transaction: FragmentTransaction,
 	) {
-		var fragment = entry.fragment
-
-		// Create if there is no existing fragment
+		var fragment = entry.fragment ?: fragmentManager.findFragmentByTag(entry.tag)
 		if (fragment == null) {
 			fragment = fragmentManager.fragmentFactory.instantiate(context.classLoader, entry.name.name).apply {
 				setInitialSavedState(entry.savedState)
 			}
-			entry.fragment = fragment
 		}
-
-		// Update arguments
+		entry.fragment = fragment
 		fragment.arguments = entry.arguments
 
+		val knownFragments = (history.mapNotNull { it.fragment } + tabEntries.values.mapNotNull { it.fragment })
+			.distinct()
+
 		transaction.apply {
-			// Set options
 			setReorderingAllowed(true)
 			// A crossfade would draw the incoming loading state over the previous screen.
 			if (fragment !is ModernFragment && fragment !is HomeFragment) {
 				setCustomAnimations(R.anim.fade_in, R.anim.fade_out, R.anim.fade_in, R.anim.fade_out)
 			}
 
-			// Detach current fragment
-			fragmentManager.findFragmentByTag(FRAGMENT_TAG_CONTENT)?.let(::detach)
+			// Keep old tab/screen fragments attached (hidden) so their Compose
+			// composition and ViewModel state survive tab switches.
+			knownFragments.forEach { other ->
+				if (other !== fragment && other.isAdded && !other.isHidden) hide(other)
+			}
 
-			// Attach or add next fragment
-			if (fragment.isDetached) attach(fragment)
-			else replace(container.id, fragment, FRAGMENT_TAG_CONTENT)
+			if (!fragment.isAdded) add(container.id, fragment, entry.tag)
+			else if (fragment.isHidden) show(fragment)
 		}
 
 		if (fragmentManager.isDestroyed) {
@@ -170,10 +205,7 @@ class DestinationFragmentView @JvmOverloads constructor(
 	}
 
 	override fun onSaveInstanceState(): Parcelable {
-		// Always retrieve current state before writing
 		saveCurrentFragmentState()
-
-		// Save state
 		return bundleOf(
 			BUNDLE_SUPER to super.onSaveInstanceState(),
 			BUNDLE_HISTORY to ArrayList(history),
@@ -181,18 +213,16 @@ class DestinationFragmentView @JvmOverloads constructor(
 	}
 
 	override fun onRestoreInstanceState(state: Parcelable?) {
-		// Ignore if not a bundle
 		if (state !is Bundle) return super.onRestoreInstanceState(state)
 
-		// Call parent
 		@Suppress("DEPRECATION")
 		val parent = state.getParcelable<Parcelable>(BUNDLE_SUPER)
 		super.onRestoreInstanceState(parent)
 
-		// Restore history
 		val savedHistory = BundleCompat.getParcelableArrayList(state, BUNDLE_HISTORY, HistoryEntry::class.java)
 		if (savedHistory != null) {
 			history.clear()
+			tabEntries.clear()
 			history.addAll(savedHistory)
 			if (history.isNotEmpty()) activateHistoryEntry(history.last(), fragmentManager.beginTransaction())
 		}
