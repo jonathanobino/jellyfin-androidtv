@@ -50,6 +50,10 @@ internal class ModernRepository(
 	private val users: UserRepository,
 	private val label: (Int) -> String,
 ) {
+	private companion object {
+		const val HOME_ROW_LIMIT = 20
+	}
+
 	fun home() = channelFlow {
 		val sections = preferences.activeHomesections.distinct()
 		supervisorScope {
@@ -76,7 +80,7 @@ internal class ModernRepository(
 							libraries!!.await().filterNot { it.id in users.currentUser.value?.configuration?.latestItemsExcludes.orEmpty() }.forEachIndexed { index, library ->
 								launch { row(position, index) { latestRequests.withPermit {
 									ModernRow(library.name.orEmpty(), api.userLibraryApi.getLatestMedia(
-										parentId = library.id, limit = 20, imageTypeLimit = 1, fields = ItemRepository.browseFields,
+										parentId = library.id, limit = HOME_ROW_LIMIT, imageTypeLimit = 1, fields = ItemRepository.browseFields,
 									).content)
 								} } }
 							}
@@ -87,12 +91,12 @@ internal class ModernRepository(
 						}
 					} else row(position) {
 						when (section) {
-							HomeSectionType.CONTINUE_UNIFIED -> ModernRow(label(org.jellyfin.androidtv.R.string.home_section_continue_unified), ContinueWatchingRepository(api).load())
+							HomeSectionType.CONTINUE_UNIFIED -> ModernRow(label(org.jellyfin.androidtv.R.string.home_section_continue_unified), ContinueWatchingRepository(api).load(HOME_ROW_LIMIT))
 							HomeSectionType.RESUME -> ModernRow(label(org.jellyfin.androidtv.R.string.lbl_continue_watching), api.itemsApi.getResumeItems(
-								mediaTypes = listOf(MediaType.VIDEO), limit = 50, imageTypeLimit = 1, fields = ItemRepository.browseFields,
+								mediaTypes = listOf(MediaType.VIDEO), limit = HOME_ROW_LIMIT, imageTypeLimit = 1, fields = ItemRepository.browseFields,
 							).content.items)
 							HomeSectionType.NEXT_UP -> ModernRow(label(org.jellyfin.androidtv.R.string.lbl_next_up), api.tvShowsApi.getNextUp(
-								limit = 50, imageTypeLimit = 1, fields = ItemRepository.browseFields, enableResumable = false,
+								limit = HOME_ROW_LIMIT, imageTypeLimit = 1, fields = ItemRepository.browseFields, enableResumable = false,
 							).content.items)
 							HomeSectionType.LIBRARY_BUTTONS, HomeSectionType.LIBRARY_TILES_SMALL -> ModernRow(label(org.jellyfin.androidtv.R.string.lbl_my_media), libraries!!.await(), true)
 							else -> ModernRow("", emptyList()) // Unsupported sections remain in classic mode.

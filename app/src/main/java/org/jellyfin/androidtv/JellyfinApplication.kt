@@ -4,6 +4,7 @@ import android.app.Application
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jellyfin.androidtv.data.eventhandling.SocketHandler
 import org.jellyfin.androidtv.integration.plume.PlumeContinueSyncer
@@ -29,8 +30,11 @@ class JellyfinApplication : Application() {
 		}
 
 		// Refresh the Plume launcher feed (custom API 22 provider). Best effort:
-		// a failure here must never break session startup.
+		// a failure here must never break session startup. Delay it so the home
+		// screen's own Resume/NextUp/UserViews requests and first frame do not
+		// compete with duplicate queries and artwork downloads.
 		appScope.launch {
+			delay(2_000)
 			runCatching {
 				val plumeContinueSyncer by inject<PlumeContinueSyncer>()
 				plumeContinueSyncer.sync()

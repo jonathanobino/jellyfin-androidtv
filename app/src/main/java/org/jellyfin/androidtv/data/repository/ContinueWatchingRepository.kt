@@ -9,10 +9,12 @@ import org.jellyfin.sdk.model.api.MediaType
 
 /** Shared source for the home row and future launcher integration. No cross-user cache. */
 class ContinueWatchingRepository(private val api: ApiClient) {
-	suspend fun load(): List<BaseItemDto> {
+	suspend fun load(): List<BaseItemDto> = load(LIMIT)
+
+	suspend fun load(limit: Int): List<BaseItemDto> {
 		val sessionToken = api.accessToken
 		val resume = api.itemsApi.getResumeItems(
-			limit = LIMIT,
+			limit = limit,
 			fields = ItemRepository.browseFields,
 			imageTypeLimit = 1,
 			enableTotalRecordCount = false,
@@ -21,20 +23,20 @@ class ContinueWatchingRepository(private val api: ApiClient) {
 		).content.items
 		check(api.accessToken == sessionToken) { "Session changed while loading Continue" }
 		val next = api.tvShowsApi.getNextUp(
-			limit = LIMIT,
+			limit = limit,
 			fields = ItemRepository.browseFields,
 			imageTypeLimit = 1,
 			enableResumable = false,
 		).content.items
 		check(api.accessToken == sessionToken) { "Session changed while loading Continue" }
-		return merge(resume, next)
+		return merge(resume, next, limit)
 	}
 
 	companion object {
 		const val LIMIT = 50
 
 		/** TV first, then movies; preserve source order per group and prefer resumed episodes. */
-		fun merge(resume: List<BaseItemDto>, next: List<BaseItemDto>): List<BaseItemDto> {
+		fun merge(resume: List<BaseItemDto>, next: List<BaseItemDto>, limit: Int = LIMIT): List<BaseItemDto> {
 			val ids = mutableSetOf<java.util.UUID>()
 			val series = mutableSetOf<java.util.UUID>()
 			return (resume + next).filter { item ->
@@ -48,7 +50,7 @@ class ContinueWatchingRepository(private val api: ApiClient) {
 					BaseItemKind.MOVIE -> 1
 					else -> 2
 				}
-			}.take(LIMIT)
+			}.take(limit)
 		}
 	}
 }

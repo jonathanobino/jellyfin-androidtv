@@ -222,9 +222,12 @@ private fun Backdrop(item: BaseItemDto?, enabled: Boolean, detail: Boolean) {
 	val api = koinInject<ApiClient>()
 	val context = LocalContext.current
 	var url by remember { mutableStateOf<String?>(null) }
+	var initialSelection by remember { mutableStateOf(true) }
 	LaunchedEffect(item?.id, enabled) {
 		if (!enabled || item == null) { url = null; return@LaunchedEffect }
-		delay(ModernArtworkPolicy.FOCUS_DELAY_MS)
+		// Delay artwork on fast focus changes, but show the initial backdrop immediately.
+		if (!initialSelection) delay(ModernArtworkPolicy.FOCUS_DELAY_MS)
+		initialSelection = false
 		val image = ModernArtworkPolicy.backdrop(item, enabled)
 		url = image?.getUrl(api, maxWidth = ModernArtworkPolicy.WIDTH, maxHeight = ModernArtworkPolicy.HEIGHT)
 	}
@@ -380,6 +383,17 @@ internal fun ModernScreen(model: ModernViewModel) {
 				ModernNav(model.kind, onHome = { navigation.reset(clearHistory = true) }, onMovies = { open("movies") }, onSeries = { open("series") }, onSearch = { open("search") })
 				when (model.kind) {
 					"home" -> Column(Modifier.weight(1f).fillMaxWidth()) {
+						val rows = state.data.rows
+						var visibleRowCount by remember(model.kind) { mutableStateOf(0) }
+						LaunchedEffect(rows.size) {
+							if (visibleRowCount > rows.size) visibleRowCount = rows.size
+							// Reveal one row per frame so the first screen is not blocked by all rows at once.
+							while (visibleRowCount < rows.size) {
+								withFrameNanos { }
+								visibleRowCount++
+							}
+						}
+						val visibleRows = rows.take(visibleRowCount)
 						// The preview is not a lazy-list item: focus scrolling must never hide it behind the menu.
 						Hero(selected, detail = false)
 						// Keep the section heading, spacing and focus outline below the fixed preview.
@@ -388,7 +402,7 @@ internal fun ModernScreen(model: ModernViewModel) {
 						CompositionLocalProvider(LocalBringIntoViewSpec provides homeScroll) {
 							LazyColumn(state = columnState, modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
 								contentPadding = PaddingValues(top = 8.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-								itemsIndexed(state.data.rows, key = { _, row -> row.key }) { index, row ->
+								itemsIndexed(visibleRows, key = { _, row -> row.key }) { index, row ->
 									MediaRow(row.title, row.items, "row:${row.key}", onFocus = { if (!row.libraries) selected = it }, onClick = { openItem(it, row.libraries) }, listState = if (index == 0) firstHomeRowState else null)
 								}
 								item { Status(state, model::refresh) }

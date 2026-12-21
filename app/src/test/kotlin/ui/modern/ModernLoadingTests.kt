@@ -29,7 +29,7 @@ class ModernLoadingTests : FunSpec({
 		mockkConstructor(ContinueWatchingRepository::class)
 		try {
 			val item = BaseItemDto(id = UUID.randomUUID(), type = BaseItemKind.MOVIE)
-			coEvery { anyConstructed<ContinueWatchingRepository>().load() } returns listOf(item)
+			coEvery { anyConstructed<ContinueWatchingRepository>().load(any()) } returns listOf(item)
 			val preferences = mockk<UserSettingPreferences>()
 			every { preferences.activeHomesections } returns listOf(HomeSectionType.LATEST_MEDIA, HomeSectionType.CONTINUE_UNIFIED)
 			val releaseLibraries = CompletableDeferred<Unit>()
