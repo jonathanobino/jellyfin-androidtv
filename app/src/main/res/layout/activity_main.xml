@@ -6,12 +6,11 @@
     android:fitsSystemWindows="true"
     tools:context=".ui.startup.MainActivity">
 
-    <androidx.compose.ui.platform.ComposeView
-        android:id="@+id/background"
+    <ViewStub
+        android:id="@+id/background_stub"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:descendantFocusability="blocksDescendants"
-        android:focusable="false" />
+        android:layout="@layout/view_app_background" />
 
     <org.jellyfin.androidtv.ui.browsing.DestinationFragmentView
         android:id="@+id/content_view"

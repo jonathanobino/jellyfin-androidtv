@@ -1,7 +1,6 @@
 package org.jellyfin.androidtv.ui.startup
 
 import android.Manifest
-import android.app.SearchManager
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -14,7 +13,6 @@ import androidx.fragment.app.replace
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -22,17 +20,14 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jellyfin.androidtv.JellyfinApplication
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.SessionRepositoryState
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.databinding.ActivityStartupBinding
-import org.jellyfin.androidtv.integration.plume.PlumeContract
 import org.jellyfin.androidtv.ui.browsing.MainActivity
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
-import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.playback.MediaManager
 import org.jellyfin.androidtv.ui.startup.fragment.SelectServerFragment
@@ -40,8 +35,6 @@ import org.jellyfin.androidtv.ui.startup.fragment.ServerFragment
 import org.jellyfin.androidtv.ui.startup.fragment.StartupToolbarFragment
 import org.jellyfin.androidtv.util.applyTheme
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.extensions.userLibraryApi
-import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import timber.log.Timber
@@ -121,50 +114,20 @@ class StartupActivity : FragmentActivity() {
 		}.launchIn(lifecycleScope)
 
 	private suspend fun openNextActivity() {
-		val itemId = when {
-			// Plume deep-link: plume-jellyfin://play/<item UUID>. An invalid or
-			// missing UUID falls through to null here, i.e. the home destination.
-			intent.data?.scheme == PlumeContract.SCHEME -> intent.data?.lastPathSegment
-			// All other VIEW intents keep the historical whole-URI parsing.
-			intent.action == Intent.ACTION_VIEW && intent.data != null -> intent.data.toString()
-			else -> intent.getStringExtra(EXTRA_ITEM_ID)
-		}?.toUUIDOrNull()
-		val itemIsUserView = intent.getBooleanExtra(EXTRA_ITEM_IS_USER_VIEW, false)
-
-		Timber.i("Determining next activity (action=${intent.action}, itemId=$itemId, itemIsUserView=$itemIsUserView)")
-
 		// Start session
 		(application as? JellyfinApplication)?.onSessionStart()
 
 		// Create destination
-		val destination = when {
-			// Search is requested
-			intent.action === Intent.ACTION_SEARCH -> Destinations.search(
-				query = intent.getStringExtra(SearchManager.QUERY)
-			)
-			// User view item is requested
-			itemId != null && itemIsUserView -> runCatching {
-				val item = withContext(Dispatchers.IO) {
-					api.userLibraryApi.getItem(itemId = itemId).content
-				}
-				itemLauncher.getUserViewDestination(item)
-			}.onFailure { throwable ->
-				Timber.w(throwable, "Failed to retrieve item $itemId from server.")
-			}.getOrNull()
-			// Other item is requested
-			itemId != null -> Destinations.itemDetails(itemId)
-			// No destination requested, use default
-			else -> null
+		navigationRepository.reset(resolveLaunchDestination(intent, api, itemLauncher), true)
+
+		val nextIntent = Intent(this, MainActivity::class.java).apply {
+			// Clear navigation history
+			addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_TASK_ON_HOME)
+			putExtra(MainActivity.EXTRA_FROM_STARTUP, true)
 		}
-
-		navigationRepository.reset(destination, true)
-
-		val intent = Intent(this, MainActivity::class.java)
-		// Clear navigation history
-		intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_TASK_ON_HOME)
-		Timber.i("Opening next activity $intent")
-		startActivity(intent)
-		finishAfterTransition()
+		Timber.i("Opening next activity $nextIntent")
+		startActivity(nextIntent)
+		finish()
 	}
 
 	private fun showServer(id: UUID) = supportFragmentManager.commit {
